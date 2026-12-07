@@ -69,3 +69,7 @@ Original connected Bishop poses and Hiccup’s glider are encoded as WebP under 
 ## Batch 4 candidate artwork
 
 Original connected poses for three rook dragons and Stoick are encoded as on-demand WebP under `public/art/batch4/`. The artwork provenance and inspection are recorded in [the batch provenance](../public/art/batch4/PROVENANCE.md). Animation approval and physical-device performance remain open; see [Batch 4 verification](reviews/batch4-scenes.md).
+
+## Batch 6 barbarian pawns
+
+The Hooligan and Meathead each use one on-demand WebP atlas with six connected poses. See [production artwork provenance](../public/art/batch6/PROVENANCE.md) and the [approved storyboard](reviews/batch6-artwork-gate.md). The battle presenter uses the actual game board for default staging.

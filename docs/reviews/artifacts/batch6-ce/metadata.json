@@ -1,0 +1,75 @@
+{
+  "branch": "codex/batch-6-barbarian-pawn-attacks",
+  "completed_at": "2026-12-07T01:52:52.408720Z",
+  "cost": {
+    "host": "codex",
+    "scope": {
+      "changed_lines": 852,
+      "depth": "full",
+      "exec_nontest_lines": 463,
+      "size_band": "large",
+      "unclassified_lines": 204
+    },
+    "stages": [
+      {
+        "elapsed_seconds": 27.09,
+        "ended_at": "2026-12-06T20:55:16.590884+00:00",
+        "facts": {
+          "changed_lines": 852,
+          "depth": "full",
+          "exec_nontest_lines": 463,
+          "size_band": "large",
+          "unclassified_lines": 204
+        },
+        "stage": "scope",
+        "started_at": "2026-12-06T20:54:49.501067+00:00"
+      },
+      {
+        "elapsed_seconds": 0.106,
+        "ended_at": "2026-12-06T20:55:16.696697+00:00",
+        "reviewers": 7,
+        "stage": "select",
+        "started_at": "2026-12-06T20:55:16.590884+00:00"
+      },
+      {
+        "elapsed_seconds": 301.568,
+        "ended_at": "2026-12-06T21:00:18.264717+00:00",
+        "reviewers": 7,
+        "stage": "dispatch",
+        "started_at": "2026-12-06T20:55:16.696697+00:00"
+      },
+      {
+        "candidates": 7,
+        "elapsed_seconds": 35.614,
+        "ended_at": "2026-12-06T21:01:16.691990+00:00",
+        "stage": "merge",
+        "started_at": "2026-12-06T21:00:41.077988+00:00"
+      },
+      {
+        "candidates": 7,
+        "elapsed_seconds": 17417.52,
+        "ended_at": "2026-12-07T01:51:46.190826+00:00",
+        "stage": "validate",
+        "started_at": "2026-12-06T21:01:28.670419+00:00"
+      },
+      {
+        "candidates": 7,
+        "elapsed_seconds": 45.855,
+        "ended_at": "2026-12-07T01:52:52.560725+00:00",
+        "stage": "report",
+        "started_at": "2026-12-07T01:52:06.705722+00:00"
+      }
+    ],
+    "status": "complete",
+    "totals": {
+      "artifact_bytes": 276931,
+      "candidates": 0,
+      "elapsed_seconds": 17827.753,
+      "reviewers": 14
+    },
+    "truncated_events": 0
+  },
+  "head_sha": "2879c541bb6a4f6f3b04122e185848ac7bc33f95",
+  "run_id": "dragon-chess-batch6.GZpXyj",
+  "verdict": "Ready with fixes"
+}
