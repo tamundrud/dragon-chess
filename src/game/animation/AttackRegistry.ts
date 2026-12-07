@@ -1,4 +1,5 @@
 import { AttackDefinition } from './attackTypes';
+import { PAWN_ATTACK_IDS } from './pawnAssets';
 
 export class AttackRegistry {
   private static instance: AttackRegistry;
@@ -79,7 +80,24 @@ export class AttackRegistry {
       effectIds: ['spark_impact'],
     });
 
-    // Viking Pawn Shield Bash
+    this.register({
+      id: PAWN_ATTACK_IDS.w,
+      displayName: 'Shield skid',
+      description: 'An oversized shield pulls the Hooligan into a skid and clack.',
+      totalDuration: 1900, anticipationDuration: 530, strikeDuration: 300,
+      impactTime: 830, recoveryDuration: 1070, screenShake: false, hitPause: false,
+      soundCueIds: [], effectIds: ['dust_cloud', 'spark_impact'],
+    });
+    this.register({
+      id: PAWN_ATTACK_IDS.b,
+      displayName: 'Shoulder bump',
+      description: 'One heavy step, a padded bump, and a visor that will not stay put.',
+      totalDuration: 2000, anticipationDuration: 580, strikeDuration: 300,
+      impactTime: 880, recoveryDuration: 1120, screenShake: false, hitPause: false,
+      soundCueIds: [], effectIds: ['dust_cloud', 'spark_impact'],
+    });
+
+    // Temporary Viking shield bash
     this.register({
       id: 'shield_bash',
       displayName: 'Shield Bash',

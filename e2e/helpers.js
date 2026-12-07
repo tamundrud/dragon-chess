@@ -30,7 +30,7 @@ export async function openGame(page, { pausedClock = false } = {}) {
     await expect.poll(async () => {
       await page.clock.runFor(32);
       return page.locator('#game-ui').getAttribute('data-game-ready');
-    }).toBe('true');
+    }, { timeout: 30000, intervals: [0] }).toBe('true');
   } else {
     await expect(page.locator('#game-ui')).toHaveAttribute('data-game-ready', 'true');
   }

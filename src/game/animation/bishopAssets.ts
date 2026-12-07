@@ -11,7 +11,7 @@ export function bishopHeightRatio(id: BishopId): number {
 
 /** Independent requests prevent an abandoned capture from blocking a later one. */
 export function loadBishop(scene: Phaser.Scene, id: BishopId | null, done: (available: boolean) => void,
-  defender?: BishopId): () => void {
+  defender?: BishopId, timeoutMs = LOAD_TIMEOUT_MS): () => void {
   const names: string[] = id ? (id === 'hiccup' ? [...POSES, 'release', 'glider'] : [...POSES]).map(pose => `${id}-${pose}`) : [];
   const required = new Set(names);
   if (defender) names.push(`${defender}-ready`);
@@ -31,7 +31,7 @@ export function loadBishop(scene: Phaser.Scene, id: BishopId | null, done: (avai
     }
   };
   const settle = (available: boolean) => { cancel(); done(available); };
-  const timeout = setTimeout(() => settle(requiredRemaining === 0), LOAD_TIMEOUT_MS);
+  const timeout = setTimeout(() => settle(requiredRemaining === 0), timeoutMs);
   for (const name of missing) {
     const image = new Image(); images.push(image);
     image.onload = () => {

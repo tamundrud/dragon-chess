@@ -8,8 +8,9 @@ const poses: Record<Batch4Id, readonly string[]> = {
 };
 
 /** Cancellable, independent loads keep abandoned captures from blocking later ones. */
-export function loadBatch4(scene: Phaser.Scene, id: Batch4Id, done: (available:boolean)=>void): () => void {
-  const missing=poses[id].map(p=>`${id}-${p}`).filter(name=>!scene.textures.exists(`batch4-${name}`));
+export function loadBatch4(scene: Phaser.Scene, id: Batch4Id, done: (available:boolean)=>void,
+  options?: { readyOnly?: boolean; timeoutMs?: number }): () => void {
+  const missing=(options?.readyOnly ? ['ready'] : poses[id]).map(p=>`${id}-${p}`).filter(name=>!scene.textures.exists(`batch4-${name}`));
   if (!missing.length) { done(true); return () => {}; }
   let active=true, remaining=missing.length;
   const images:HTMLImageElement[]=[]; const complete=new Set<HTMLImageElement>();
@@ -17,7 +18,7 @@ export function loadBatch4(scene: Phaser.Scene, id: Batch4Id, done: (available:b
     image.onload=null;image.onerror=null;if(!complete.has(image))image.src='';
   }};
   const settle=(ok:boolean)=>{cancel();done(ok);};
-  const timeout=setTimeout(()=>settle(false),15000);
+  const timeout=setTimeout(()=>settle(false),options?.timeoutMs ?? 15000);
   for(const name of missing){
     const image=new Image();images.push(image);
     image.onload=()=>{if(!active)return;complete.add(image);const key=`batch4-${name}`;

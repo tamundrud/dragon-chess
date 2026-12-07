@@ -11,6 +11,7 @@ export interface CharacterDefinition {
   boardTokenAsset: string;
   attackStageAsset: string;
   defaultAttackId: string;
+  captureAttackId?: string;
   artStatus: ArtStatus;
   personalityTags: string[];
 }

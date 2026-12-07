@@ -1,4 +1,5 @@
 import { PieceColor, PieceType } from '../../chess/chessTypes';
+import { PAWN_ATTACK_IDS } from '../animation/pawnAssets';
 import { CharacterDefinition } from './characterTypes';
 
 export class CharacterRegistry {
@@ -127,6 +128,7 @@ export class CharacterRegistry {
       boardTokenAsset: 'token_viking_pawn_temp',
       attackStageAsset: 'stage_viking_pawn_temp',
       defaultAttackId: 'shield_bash',
+      captureAttackId: PAWN_ATTACK_IDS.w,
       artStatus: 'temporary',
       personalityTags: ['brave', 'determined', 'smaller_scale'],
     });
@@ -160,6 +162,7 @@ export class CharacterRegistry {
       boardTokenAsset: 'token_rival_generic_temp',
       attackStageAsset: 'stage_rival_generic_temp',
       defaultAttackId: 'rival_strike',
+      captureAttackId: PAWN_ATTACK_IDS.b,
       artStatus: 'temporary',
       personalityTags: ['contrasting', 'aggressive'],
     });
