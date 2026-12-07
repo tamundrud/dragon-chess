@@ -5,9 +5,41 @@ on:
   pull_request:
 
 jobs:
-  test:
+  checks:
+    runs-on: ubuntu-24.04
+    outputs:
+      projects: ${{ steps.projects.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Read browser projects from Playwright config
+        id: projects
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import config from './playwright.config.js';
+
+          const names = config.projects.map(project => project.name);
+          if (!names.length || names.some(name => !name) || new Set(names).size !== names.length) {
+            throw new Error('Playwright projects must have distinct, nonempty names');
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(names)}\n`);
+          NODE
+  browser:
+    needs: checks
     # Playwright 1.54's browser dependencies support Ubuntu 24.04, not 26.04.
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.checks.outputs.projects) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,12 +48,13 @@ jobs:
           cache: npm
       - run: npm ci --include=dev
       - run: npm run test:e2e:install
-      - run: npm test
-      - run: npm run typecheck
-      - run: npm run lint
       - run: npm run build
       - name: Run Playwright tests
-        run: npm run test:e2e
+        # Isolate software-rendered Phaser browsers so cold starts do not
+        # compete with an active capture in another worker on the same runner.
+        run: npm run test:e2e -- --project "$PLAYWRIGHT_PROJECT" --workers=1
+        env:
+          PLAYWRIGHT_PROJECT: ${{ matrix.project }}
       - name: Select Playwright browser evidence
         id: playwright-evidence
         if: always()
@@ -39,7 +72,19 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           if-no-files-found: warn
           retention-days: 14
           path: ${{ steps.playwright-evidence.outputs.path }}
+  test:
+    if: always()
+    needs: [checks, browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all checks and browser projects to pass
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          test "$CHECKS_RESULT" = success
+          test "$BROWSER_RESULT" = success
