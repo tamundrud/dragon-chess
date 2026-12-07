@@ -26,13 +26,13 @@ export async function openGame(page, { pausedClock = false } = {}) {
   }
   await page.goto('/');
   await activate(page.getByRole('button', { name: 'New Game' }));
+  const ui = page.locator('#game-ui');
   if (pausedClock) {
-    await expect.poll(async () => {
-      await page.clock.runFor(32);
-      return page.locator('#game-ui').getAttribute('data-game-ready');
-    }, { timeout: 30000, intervals: [0] }).toBe('true');
+    // Bootstrap the real asset and input setup before drawing test frames.
+    await expect(ui).toHaveAttribute('data-game-ready', 'true', { timeout: 30000 });
+    await page.clock.runFor(32);
   } else {
-    await expect(page.locator('#game-ui')).toHaveAttribute('data-game-ready', 'true');
+    await expect(ui).toHaveAttribute('data-game-ready', 'true');
   }
 }
 

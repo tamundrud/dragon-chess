@@ -113,7 +113,7 @@ Phase 3 verification additionally reproduced an intermittent `wordWrapWidth < a 
 
 Current artwork rotation results and remaining acceptance limits: [board rotation verification](reviews/board-rotation-artwork.md).
 
-The [render-clock investigation](reviews/recovery-render-clock.md) diagnoses the intermittent tablet and CI render-readiness failures from recovery PR #10. Clocked browser cases pause before application startup and explicitly drive readiness/input; pixel thresholds, error guards and capture-state assertions remain intact. CI rejects flaky classifications even when retries eventually pass. Historical failures remain in their original verification records.
+The [render-clock investigation](reviews/recovery-render-clock.md) diagnoses the intermittent tablet and CI render-readiness failures from recovery PR #10. Clocked browser cases pause before application startup. The shared game-start helper waits for scene and input initialization with the clock paused, then advances the clock for rendering before the scenario continues. CI rejects flaky classifications even when retries eventually pass. Historical failures remain in their original verification records.
 
 ## Fireworm prototype coverage
 

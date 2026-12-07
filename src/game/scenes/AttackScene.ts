@@ -56,7 +56,13 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
 
   public isPresentationReady(): boolean { return !this.cleanedUp; }
 
-  preload(): void { preloadFireworm(this); preloadKnights(this); }
+  preload(): void {
+    preloadFireworm(this);
+    preloadKnights(this);
+    // Start the whole boot queue so image completion doesn't depend on a
+    // scene update refilling Phaser's Android loader queue.
+    this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, this.load.list.size);
+  }
 
   create(): void {
     frameFireworm(this); frameKnights(this);
