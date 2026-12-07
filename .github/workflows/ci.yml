@@ -22,6 +22,18 @@ jobs:
       - run: npm run build
       - name: Run Playwright tests
         run: npm run test:e2e
+      - name: Select Playwright browser evidence
+        id: playwright-evidence
+        if: always()
+        run: |
+          # Playwright copies attachments into the report before writing the
+          # embedded results. Use raw results if report generation stopped early.
+          evidence=test-results/
+          if [ -f playwright-report/index.html ] &&
+             [ "$(tail -c 11 playwright-report/index.html)" = '";</script>' ]; then
+            evidence=playwright-report/
+          fi
+          echo "path=$evidence" >> "$GITHUB_OUTPUT"
       - name: Upload Playwright browser evidence
         if: always()
         continue-on-error: true
@@ -30,6 +42,4 @@ jobs:
           name: playwright-report
           if-no-files-found: warn
           retention-days: 14
-          path: |
-            playwright-report/
-            test-results/
+          path: ${{ steps.playwright-evidence.outputs.path }}
