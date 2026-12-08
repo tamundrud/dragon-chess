@@ -188,6 +188,7 @@ export class PhaserGameManager {
     // 2. Identify captures and present attack scene if applicable
     if (prepared.captured) {
       const director = AttackDirector.getInstance();
+      const defenderSquare = prepared.flags.includes('e') ? `${prepared.to[0]}${prepared.from[1]}` : prepared.to;
       const complete = () => {
         if (this.destroyed || this.pendingAttack !== complete) return;
         this.pendingAttack = null;
@@ -206,8 +207,8 @@ export class PhaserGameManager {
         this.boardScene?.getInputController().setLocked(false);
       }, {
         attacker: this.controller.getCharacterId(prepared.from),
-        defender: this.controller.getCharacterId(prepared.flags.includes('e')
-          ? `${prepared.to[0]}${prepared.from[1]}` : prepared.to),
+        defender: this.controller.getCharacterId(defenderSquare),
+        defenderSquare,
       });
 
       if (!started) {

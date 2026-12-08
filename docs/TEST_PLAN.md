@@ -93,7 +93,7 @@ Use Node 24.x/npm 11.x and `npm ci --include=dev`. Install Playwright Chromium a
 
 Every project runs the Phase 1 capture-start, repeated capture/menu/new-game, deliberate Skip/Undo/recapture, and Fire Dragon cancellation scenarios. Additional cases check document/body widths, reachable settings and controls, illegal move rejection, Undo/Restart state restoration, instant/reduced-motion settings, and return to a playable new game. Touch projects also verify trusted canvas touch events, legal moves across both viewport orientations with one canvas, and touch Skip after resizing an active capture. The two touch-specific cases intentionally skip desktop.
 
-Screenshots are evidence for visual review, not golden-image pass/fail assertions. Named menu, board, settings, active capture, resized capture, and rotated board attachments accompany the HTML report. Every test records a trace and checks uncaught page errors. CI uploads `playwright-report/` and `test-results/` even on success, retaining them for 14 days. Optional managed runs use `/workspace/dragon-chess-playwright.config.mjs` with `/usr/bin/chromium`. That wrapper is an environment convenience, not a fresh-checkout requirement. See the current verification record for exact commands and counts.
+Screenshots are evidence for visual review, not golden-image pass/fail assertions. Named menu, board, settings, active capture, resized capture, and rotated board attachments accompany the HTML report. Every test checks uncaught page errors. Playwright retains a trace and an automatic screenshot for each failed attempt, including the initial failure of a test that passes on retry. CI runs each project with one worker on its own runner. It uploads one report per project even on success, with raw results as a fallback if a report is incomplete or missing. The artifacts are retained for 14 days. Optional managed runs use `/workspace/dragon-chess-playwright.config.mjs` with `/usr/bin/chromium` and can capture traces on successful attempts. See the current verification record for exact commands and counts.
 
 ## Remaining Manual UX Acceptance
 
@@ -113,7 +113,7 @@ Phase 3 verification additionally reproduced an intermittent `wordWrapWidth < a 
 
 Current artwork rotation results and remaining acceptance limits: [board rotation verification](reviews/board-rotation-artwork.md).
 
-The [render-clock investigation](reviews/recovery-render-clock.md) diagnoses the intermittent tablet and CI render-readiness failures from recovery PR #10. Clocked browser cases pause before application startup and explicitly drive readiness/input; pixel thresholds, error guards and capture-state assertions remain intact. CI rejects flaky classifications even when retries eventually pass. Historical failures remain in their original verification records.
+The [render-clock investigation](reviews/recovery-render-clock.md) diagnoses the intermittent tablet and CI render-readiness failures from recovery PR #10. Clocked browser cases pause before application startup. The shared game-start helper waits for scene and input initialization with the clock paused, then advances the clock for rendering before the scenario continues. CI rejects flaky classifications even when retries eventually pass. Historical failures remain in their original verification records.
 
 ## Fireworm prototype coverage
 

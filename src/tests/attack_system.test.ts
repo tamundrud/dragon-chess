@@ -94,8 +94,8 @@ describe('Attack Framework & Lifecycle', () => {
 
     expect(director.getState()).toBe('preparing');
 
-    // Advance through prep
-    vi.advanceTimersByTime(450);
+    // Advance through the pawn's anticipation.
+    vi.advanceTimersByTime(550);
     expect(director.getState()).toBe('attacking');
 
     // Advance through strike
@@ -197,7 +197,7 @@ describe('Attack Framework & Lifecycle', () => {
       completeCount++;
     });
 
-    vi.advanceTimersByTime(450);
+    vi.advanceTimersByTime(550);
     expect(director.getState()).toBe('attacking');
 
     director.skip();

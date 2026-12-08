@@ -93,6 +93,74 @@ describe('PhaserGameManager lifecycle', () => {
     vi.useRealTimers();
   });
 
+  it.each([...('abcdefgh')])('shares the faction capture across both pawns on file %s', file => {
+    const neighbor = file === 'h' ? 'g' : String.fromCharCode(file.charCodeAt(0) + 1);
+    const game = mount();
+    game.move(`${file}2`, `${file}4`);
+    game.move(`${neighbor}7`, `${neighbor}5`);
+    game.move(`${file}4`, `${neighbor}5`);
+    expect(director.getCurrentContext()).toMatchObject({
+      attackerCharacterId: 'viking_warrior', attackDefinitionId: 'hooligan_shield_skid',
+    });
+    director.abort();
+    game.controller.reset();
+    game.move(`${neighbor}2`, `${neighbor}4`);
+    game.move(`${file}7`, `${file}5`);
+    game.move('g1', 'f3');
+    game.move(`${file}5`, `${neighbor}4`);
+    expect(director.getCurrentContext()).toMatchObject({
+      attackerCharacterId: 'rival_generic', attackDefinitionId: 'meathead_shoulder_bump',
+    });
+  });
+
+  it('preserves a non-pawn strike that shares the generic Meathead identity', () => {
+    const game = mount(new ChessGameController('4k3/8/8/4r3/4P3/8/8/4K3 b - - 0 1'));
+    game.move('e5', 'e4');
+    expect(director.getCurrentContext()).toMatchObject({
+      attackerCharacterId: 'rival_generic', attackDefinitionId: 'rival_strike',
+    });
+    director.skip();
+    expect(game.controller.getPieceAt('e4')).toEqual({ type: 'r', color: 'b' });
+  });
+
+  it.each([
+    { color: 'w', fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', from: 'e5', to: 'd6', victim: 'd5', attack: 'hooligan_shield_skid' },
+    { color: 'b', fen: '4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1', from: 'e4', to: 'd3', victim: 'd4', attack: 'meathead_shoulder_bump' },
+  ])('stages $color en passant from the captured square and commits once', ({ color, fen, from, to, victim, attack }) => {
+    const game = mount(new ChessGameController(fen));
+    const before = game.controller.getFen();
+    game.move(from, to);
+    expect(director.getCurrentContext()).toMatchObject({ moveTo: to, defenderSquare: victim, attackDefinitionId: attack });
+    expect(game.controller.getFen()).toBe(before);
+    const stale = complete;
+    director.skip();
+    stale();
+    expect(game.controller.getPieceAt(to)).toEqual({ type: 'p', color });
+    expect(game.controller.getPieceAt(victim)).toBeNull();
+    game.controller.undo();
+    expect(game.controller.getFen()).toBe(before);
+  });
+
+  it.each([
+    ['4k2r/6P1/8/8/8/8/8/4K3 w - - 0 1', 'g7', 'h8', 'w', 'n', 'hooligan_shield_skid'],
+    ['4k3/8/8/8/8/8/1p6/R3K3 b - - 0 1', 'b2', 'a1', 'b', 'q', 'meathead_shoulder_bump'],
+  ] as const)('uses the pawn capture before placing the chosen promotion from %s', (fen, from, to, color, choice, attack) => {
+    const game = mount(new ChessGameController(fen));
+    const promote = vi.fn();
+    game.manager.onPromotionRequired(promote);
+    const before = game.controller.getFen();
+    game.move(from, to);
+    expect(promote).toHaveBeenCalledWith({ from, to }, color);
+    expect(director.getState()).toBe('idle');
+    game.manager.completePromotion(choice);
+    expect(director.getCurrentContext()).toMatchObject({ isPromotion: true, attackDefinitionId: attack });
+    expect(game.controller.getFen()).toBe(before);
+    complete();
+    expect(game.controller.getPieceAt(to)).toEqual({ type: choice, color });
+    game.controller.undo();
+    expect(game.controller.getFen()).toBe(before);
+  });
+
   it('waits for the illustrated presentation before advertising readiness or accepting moves', () => {
     host.presentationReady = false;
     const game = mount();

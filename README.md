@@ -34,7 +34,7 @@ npm run test:e2e
 
 The install command downloads Playwright Chromium and installs its OS dependencies (Linux may request administrator access). It needs network access to Playwright's browser distribution hosts. It runs once per browser version/environment. Afterward, `npm run test:e2e` uses the committed configuration without external files. Playwright owns port 4173 and refuses to reuse an existing server. To inspect the build yourself, run `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`, then stop it before running browser tests.
 
-CI reads `.nvmrc`, installs the lockfile including development dependencies, runs every quality check and all five Playwright projects, and uploads screenshots/traces in `playwright-report/` and `test-results/` for 14 days. These generated directories are ignored by git.
+CI reads `.nvmrc`, installs the lockfile including development dependencies, and requires every quality check and all five Playwright projects to pass. Each browser project runs on a separate runner with one worker and uploads its HTML report with named screenshots and failure traces for 14 days. If a report is incomplete or missing, CI uploads the raw test results for that project. Both generated directories are ignored by git.
 
 ### Optional Codex Cloud setup
 

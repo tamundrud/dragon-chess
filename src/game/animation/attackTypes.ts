@@ -27,6 +27,7 @@ export interface AttackDefinition {
 export interface AttackContext {
   moveFrom: string;
   moveTo: string;
+  defenderSquare?: string;
   attackerCharacterId: string;
   defenderCharacterId: string;
   attackDefinitionId: string;

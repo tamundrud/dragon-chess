@@ -1,0 +1,545 @@
+{
+  "status": "complete",
+  "verdict": "Ready with fixes",
+  "verdict_reason": "Seven moderate findings were confirmed against the reviewed snapshot. Address staging, loader behavior, routing and the identified test gaps before delivery.",
+  "scope": {
+    "base": "2879c541bb6a4f6f3b04122e185848ac7bc33f95",
+    "branch": "codex/batch-6-barbarian-pawn-attacks",
+    "head_sha": "2879c541bb6a4f6f3b04122e185848ac7bc33f95",
+    "pr_url": null,
+    "files_changed": 24
+  },
+  "intent": "Add short, original pawn captures with shared faction animations, real-board staging, and a decisive Meathead win with a defender fade. Preserve approved scenes, chess authority, promotion and lifecycle behavior.",
+  "intent_confidence": "explicit",
+  "reviewers": [
+    "correctness",
+    "project-standards",
+    "testing",
+    "maintainability",
+    "reliability",
+    "adversarial",
+    "julik-frontend-races"
+  ],
+  "findings": [
+    {
+      "#": 1,
+      "autofix_class": "gated_auto",
+      "confidence": 100,
+      "evidence": [
+        "src/game/animation/PawnPresenter.ts:92 --     const texture = illustratedPawn ? pawnTexture(oppositePawn) : fireworm ? 'fireworm-ready' : fallback.texture;",
+        "src/game/animation/firewormDefender.ts:38 --   return { type, color, label:`${name} \u00b7 ${CLASS_NAMES[type]}\\nART PLACEHOLDER` };",
+        "src/game/animation/batch4Assets.ts:6 --   hookfang:['ready','action'], flamehuffer:['ready','action'], common_or_garden:['ready','action'],",
+        "docs/plans/2026-12-06-1939-feat-barbarian-pawn-attacks-plan.md:53 requires existing character-specific illustrated defenders where available."
+      ],
+      "file": "src/game/animation/PawnPresenter.ts",
+      "first_evidence": "src/game/animation/PawnPresenter.ts:92 --     const texture = illustratedPawn ? pawnTexture(oppositePawn) : fireworm ? 'fireworm-ready' : fallback.texture;",
+      "independent_reviewers": [
+        "correctness"
+      ],
+      "line": 92,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "correctness"
+      ],
+      "severity": "P2",
+      "suggested_fix": "For the pawn route, recognize role- and color-matched Hookfang and Common or Garden Dragon defenders and load only the Batch 4 ready texture when necessary. Use those textures in the pawn presenter, retaining the existing placeholder on load failure and leaving every other attack route unchanged.",
+      "title": "Pawn captures discard existing illustrated rook defenders",
+      "why_it_matters": "A lawful white pawn capture of the Common or Garden Dragon or a black pawn capture of Hookfang stages a letter badge even if that exact character's approved ready artwork was loaded during an earlier attack. The plan calls for using the existing illustrated defenders where available."
+    },
+    {
+      "#": 2,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "e2e/pawns.spec.js:87 -- await page.clock.runFor(4400);",
+        "e2e/pawns.spec.js:75 -- if (path === 'fail') await required.abort();",
+        "src/game/animation/pawnAssets.ts:44\u201345 -- const timeout = setTimeout(() => finish(false), 4000); image.onerror = () => finish(false);"
+      ],
+      "file": "e2e/pawns.spec.js",
+      "first_evidence": "e2e/pawns.spec.js:87 -- await page.clock.runFor(4400);",
+      "independent_reviewers": [
+        "testing"
+      ],
+      "line": 87,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "testing"
+      ],
+      "severity": "P2",
+      "suggested_fix": "In the fail branch, assert idle and the next turn immediately after aborting the required route while the clock is paused and the optional route is still held. Release late responses and advance time afterward to verify no replay.",
+      "title": "Cold failure test can pass via the timeout",
+      "why_it_matters": "Required artwork failures should release the pending capture immediately. This test aborts the request and then advances fake time by 4400 ms before asserting idle, so the independent 4000 ms timeout can complete the capture even if the image error handler stops working. Keeping the clock paused through the first completion assertion would distinguish the failure path from the watchdog."
+    },
+    {
+      "#": 3,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/animation/AttackDirector.ts:85 --     const attackId = move.piece === 'p' && move.captured ? PAWN_ATTACK_IDS[move.color] : attackerChar.defaultAttackId;",
+        "src/game/characters/CharacterRegistry.ts:129 --       defaultAttackId: 'shield_bash',",
+        "src/game/characters/CharacterRegistry.ts:162 --       defaultAttackId: 'rival_strike',",
+        "src/game/characters/CharacterRegistry.ts:176 --   public assignToPieceType(color: PieceColor, type: PieceType, characterId: string): void {",
+        "docs/plans/2026-12-06-1939-feat-barbarian-pawn-attacks-plan.md:53 requires matching the attack definition and pawn identity when routing because rival_generic is also a dark-piece fallback."
+      ],
+      "file": "src/game/animation/AttackDirector.ts",
+      "first_evidence": "src/game/animation/AttackDirector.ts:85 --     const attackId = move.piece === 'p' && move.captured ? PAWN_ATTACK_IDS[move.color] : attackerChar.defaultAttackId;",
+      "independent_reviewers": [
+        "maintainability"
+      ],
+      "line": 85,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "maintainability"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Set the pawn capture attack IDs on the two existing character definitions and use the resolved capture override only when the moving piece's actual type matches the definition's type. Keep the existing default as the non-pawn fallback for rival_generic. Then the director consults the resolved identity without selecting a faction attack independently.",
+      "title": "Keep pawn attack selection with character identity",
+      "why_it_matters": "AttackDirector now ignores the resolved character's attack definition for every pawn capture, while the two character definitions still advertise the former attacks. Updating the registered attack or assigning another pawn through CharacterRegistry has no effect on capture presentation. The duplicate attack-selection policy also means a maintainer must inspect the director to learn why the visible attack differs from the registry."
+    },
+    {
+      "#": 4,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/animation/PawnPresenter.ts:201 --       tween({ targets: actor, x: strikeX - 5, duration: strikeDuration, ease: 'Quad.easeInOut' });",
+        "src/game/animation/PawnPresenter.ts:145 --       actor.setPosition(strikeX, FLOOR);",
+        "src/game/animation/PawnPresenter.ts:209 --     at(impactTime, () => impact(false));",
+        "src/game/animation/AttackRegistry.ts sets impactTime to anticipationDuration + strikeDuration for both pawn attacks.",
+        "Phaser DefaultPlugins registers Clock before TweenManager. Tween.update sets delta to zero on the first update, so the approach can still write x on the clock deadline frame."
+      ],
+      "file": "src/game/animation/PawnPresenter.ts",
+      "first_evidence": "src/game/animation/PawnPresenter.ts:201 --       tween({ targets: actor, x: strikeX - 5, duration: strikeDuration, ease: 'Quad.easeInOut' });",
+      "independent_reviewers": [
+        "julik-frontend-races"
+      ],
+      "line": 201,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "julik-frontend-races"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Store and stop the actor approach tween in impact before setting the actor to strikeX. Verify the first contact frame at Normal and Fast speed.",
+      "title": "Approach tween can overwrite the contact pose",
+      "why_it_matters": "The scene Clock can dispatch the impact callback while the tween still owns actor.x. On that update the TweenManager can write the pre-contact approach position back after the impact snap, reducing or removing the intended contact overlap as the defender recoils. Chess state remains intact.",
+      "protected_subject": "concurrency",
+      "validation_status": "confirmed",
+      "validation_reason": "When the impact Clock callback precedes the TweenManager update at the end of approach, Phaser 3.90.0 starts the tween at zero delta and can still assign the old strikeX minus five target after the callback sets strikeX, so the snapshot permits the overwrite even though its frame-level incidence was not measured."
+    },
+    {
+      "#": 5,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/animation/PawnPresenter.ts:98 --         .setFlipX(defenderFlipX(fireworm || illustratedPawn ? 1 : fallback.facing ?? 1, START_X, DEFENDER_X));",
+        "src/game/animation/PawnPresenter.ts:81 --     const art = scene.add.image(0, 0, pawnTexture(faction), 0).setOrigin(0.5, PAWN_ORIGIN).setScale(ACTOR_SCALE);",
+        "src/game/animation/PawnPresenter.ts:182 --         piece.setPosition(point.x, point.y).setScale(0.14);",
+        "e2e/pawnFixtures.js:4 --   { faction: 'hooligan', squares: ['e2', 'e4', 'd7', 'd5', 'e4', 'd5'], before: 'white', after: 'black' },",
+        "src/game/scenes/BoardScene.ts:42 --       x: this.boardOffsetX + (square.charCodeAt(0) - 97 + 0.5) * this.squareSize,",
+        "docs/FIREWORM_BENCHMARK.md:8 -- - Face characters toward their opponent. Keep silhouettes and poses connected, expressive and legible at phone scale."
+      ],
+      "file": "src/game/animation/PawnPresenter.ts",
+      "first_evidence": "src/game/animation/PawnPresenter.ts:98 --         .setFlipX(defenderFlipX(fireworm || illustratedPawn ? 1 : fallback.facing ?? 1, START_X, DEFENDER_X));",
+      "independent_reviewers": [
+        "correctness"
+      ],
+      "line": 98,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "correctness"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Keep the character positions on their originating sides by mirroring the pawn stage geometry for right-origin attacks. Apply the same direction to both sprite facings, the strike seam and recoil while preserving text direction and actual destination coordinates. Alternatively handle facing during the entry transition before the full-size poses are visible.",
+      "title": "Right-origin pawn attacks emerge facing away",
+      "why_it_matters": "For the standard playable Hooligan fixture e4\u00d7d5, the attacker enters from a square to the right of its opponent while permanently facing right, and the defender is permanently flipped to face left. They initially face apart and cross one another during entry. The benchmark calls for the characters to emerge and face each other."
+    },
+    {
+      "#": 6,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/scenes/AttackScene.ts:199 -- defender: point(pawn ? context.defenderSquare ?? context.moveTo : context.moveTo),",
+        "src/tests/game_manager_lifecycle.test.ts:12 -- vi.mock('../game/scenes/AttackScene', () => ({ AttackScene: class {} }));",
+        "src/tests/game_manager_lifecycle.test.ts:133 -- expect(director.getCurrentContext()).toMatchObject({ moveTo: to, defenderSquare: victim, attackDefinitionId: attack });",
+        "e2e/pawnFixtures.js:4\u20135 contain standard diagonal pawn captures only."
+      ],
+      "file": "src/game/scenes/AttackScene.ts",
+      "first_evidence": "src/game/scenes/AttackScene.ts:199 -- defender: point(pawn ? context.defenderSquare ?? context.moveTo : context.moveTo),",
+      "independent_reviewers": [
+        "testing"
+      ],
+      "line": 199,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "testing"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Exercise a legal en passant pawn capture through the normal Playwright board, or the real AttackScene with distinct mocked board centers. Assert the defender stages from the captured square and that the attacker returns to the distinct destination.",
+      "title": "En passant origin is untested at the scene boundary",
+      "why_it_matters": "The new en passant test proves the manager supplies the captured square and that chess commits correctly. The mocked AttackScene means it still passes if the real scene points the defender origin at the empty destination, which reproduces the visual issue this change addresses. A scene-level assertion of the rendered/start origin would verify the last hop."
+    },
+    {
+      "#": 7,
+      "autofix_class": "manual",
+      "confidence": 75,
+      "evidence": [
+        "src/game/scenes/AttackScene.ts:226 --           if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }",
+        "src/game/scenes/AttackScene.ts:229 --           this.cancelBishopLoad = loadBishop(this, bishopActive ? context.attackerCharacterId as BishopId : null, available => {",
+        "src/game/scenes/AttackScene.ts:238 --           this.cancelBatch5DefenderLoad = loadBatch5(this, batch5Defender, () => {",
+        "src/game/animation/bishopAssets.ts:6 -- const LOAD_TIMEOUT_MS = 15000;",
+        "src/game/animation/batch5Assets.ts:20 --   const timeout=setTimeout(()=>settle(false),15000);",
+        "src/game/animation/PawnPresenter.ts:112 --       target.add(scene.add.ellipse(0, center, radiusX * 2, radiusY * 2, fallback.color === 'b' ? 0x345c75 : 0x93662d)",
+        "src/game/scenes/AttackScene.ts:226 \u2014           if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }",
+        "src/game/animation/bishopAssets.ts:6 \u2014 const LOAD_TIMEOUT_MS = 15000;",
+        "src/game/animation/batch5Assets.ts:20 \u2014   const timeout=setTimeout(()=>settle(false),15000);",
+        "Chess.js validated d4 e5 a3 Bc5 dxc5, which produces a white pawn capture of the black f8 bishop. Its identity is Killer, so cold Killer ready artwork gates starting the pawn timeline. Holding only that response still leaves the required attacker available."
+      ],
+      "file": "src/game/scenes/AttackScene.ts",
+      "first_evidence": "src/game/scenes/AttackScene.ts:226 --           if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }",
+      "independent_reviewers": [
+        "reliability",
+        "adversarial"
+      ],
+      "line": 226,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "reliability",
+        "adversarial"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Allow the defender-only Bishop and Batch 5 loads to accept a bounded timeout and pass a short pawn-specific value from AttackScene, leaving existing caller defaults unchanged. Exercise a pawn capture against a held Bishop artwork request and verify the fallback progresses once while the late image cannot restart it.",
+      "title": "Optional defender artwork can stall pawn captures",
+      "why_it_matters": "A player capturing a Bishop or Batch 5 character with a pawn can remain input-locked at \u201cGetting ready\u2026\u201d for 15 seconds when the optional defender image request stalls, even after the pawn atlas is ready. The new start gate waits for the defender loader's unchanged long timeout, despite PawnPresenter having an immediate generic fallback. A shorter, pawn-specific defender timeout would retain the richer art when available and let the short capture begin when it is missing.",
+      "protected_subject": "concurrency"
+    }
+  ],
+  "actionable_findings": [
+    {
+      "#": 1,
+      "autofix_class": "gated_auto",
+      "confidence": 100,
+      "evidence": [
+        "src/game/animation/PawnPresenter.ts:92 --     const texture = illustratedPawn ? pawnTexture(oppositePawn) : fireworm ? 'fireworm-ready' : fallback.texture;",
+        "src/game/animation/firewormDefender.ts:38 --   return { type, color, label:`${name} \u00b7 ${CLASS_NAMES[type]}\\nART PLACEHOLDER` };",
+        "src/game/animation/batch4Assets.ts:6 --   hookfang:['ready','action'], flamehuffer:['ready','action'], common_or_garden:['ready','action'],",
+        "docs/plans/2026-12-06-1939-feat-barbarian-pawn-attacks-plan.md:53 requires existing character-specific illustrated defenders where available."
+      ],
+      "file": "src/game/animation/PawnPresenter.ts",
+      "first_evidence": "src/game/animation/PawnPresenter.ts:92 --     const texture = illustratedPawn ? pawnTexture(oppositePawn) : fireworm ? 'fireworm-ready' : fallback.texture;",
+      "independent_reviewers": [
+        "correctness"
+      ],
+      "line": 92,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "correctness"
+      ],
+      "severity": "P2",
+      "suggested_fix": "For the pawn route, recognize role- and color-matched Hookfang and Common or Garden Dragon defenders and load only the Batch 4 ready texture when necessary. Use those textures in the pawn presenter, retaining the existing placeholder on load failure and leaving every other attack route unchanged.",
+      "title": "Pawn captures discard existing illustrated rook defenders",
+      "why_it_matters": "A lawful white pawn capture of the Common or Garden Dragon or a black pawn capture of Hookfang stages a letter badge even if that exact character's approved ready artwork was loaded during an earlier attack. The plan calls for using the existing illustrated defenders where available."
+    },
+    {
+      "#": 2,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "e2e/pawns.spec.js:87 -- await page.clock.runFor(4400);",
+        "e2e/pawns.spec.js:75 -- if (path === 'fail') await required.abort();",
+        "src/game/animation/pawnAssets.ts:44\u201345 -- const timeout = setTimeout(() => finish(false), 4000); image.onerror = () => finish(false);"
+      ],
+      "file": "e2e/pawns.spec.js",
+      "first_evidence": "e2e/pawns.spec.js:87 -- await page.clock.runFor(4400);",
+      "independent_reviewers": [
+        "testing"
+      ],
+      "line": 87,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "testing"
+      ],
+      "severity": "P2",
+      "suggested_fix": "In the fail branch, assert idle and the next turn immediately after aborting the required route while the clock is paused and the optional route is still held. Release late responses and advance time afterward to verify no replay.",
+      "title": "Cold failure test can pass via the timeout",
+      "why_it_matters": "Required artwork failures should release the pending capture immediately. This test aborts the request and then advances fake time by 4400 ms before asserting idle, so the independent 4000 ms timeout can complete the capture even if the image error handler stops working. Keeping the clock paused through the first completion assertion would distinguish the failure path from the watchdog."
+    },
+    {
+      "#": 3,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/animation/AttackDirector.ts:85 --     const attackId = move.piece === 'p' && move.captured ? PAWN_ATTACK_IDS[move.color] : attackerChar.defaultAttackId;",
+        "src/game/characters/CharacterRegistry.ts:129 --       defaultAttackId: 'shield_bash',",
+        "src/game/characters/CharacterRegistry.ts:162 --       defaultAttackId: 'rival_strike',",
+        "src/game/characters/CharacterRegistry.ts:176 --   public assignToPieceType(color: PieceColor, type: PieceType, characterId: string): void {",
+        "docs/plans/2026-12-06-1939-feat-barbarian-pawn-attacks-plan.md:53 requires matching the attack definition and pawn identity when routing because rival_generic is also a dark-piece fallback."
+      ],
+      "file": "src/game/animation/AttackDirector.ts",
+      "first_evidence": "src/game/animation/AttackDirector.ts:85 --     const attackId = move.piece === 'p' && move.captured ? PAWN_ATTACK_IDS[move.color] : attackerChar.defaultAttackId;",
+      "independent_reviewers": [
+        "maintainability"
+      ],
+      "line": 85,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "maintainability"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Set the pawn capture attack IDs on the two existing character definitions and use the resolved capture override only when the moving piece's actual type matches the definition's type. Keep the existing default as the non-pawn fallback for rival_generic. Then the director consults the resolved identity without selecting a faction attack independently.",
+      "title": "Keep pawn attack selection with character identity",
+      "why_it_matters": "AttackDirector now ignores the resolved character's attack definition for every pawn capture, while the two character definitions still advertise the former attacks. Updating the registered attack or assigning another pawn through CharacterRegistry has no effect on capture presentation. The duplicate attack-selection policy also means a maintainer must inspect the director to learn why the visible attack differs from the registry."
+    },
+    {
+      "#": 4,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/animation/PawnPresenter.ts:201 --       tween({ targets: actor, x: strikeX - 5, duration: strikeDuration, ease: 'Quad.easeInOut' });",
+        "src/game/animation/PawnPresenter.ts:145 --       actor.setPosition(strikeX, FLOOR);",
+        "src/game/animation/PawnPresenter.ts:209 --     at(impactTime, () => impact(false));",
+        "src/game/animation/AttackRegistry.ts sets impactTime to anticipationDuration + strikeDuration for both pawn attacks.",
+        "Phaser DefaultPlugins registers Clock before TweenManager. Tween.update sets delta to zero on the first update, so the approach can still write x on the clock deadline frame."
+      ],
+      "file": "src/game/animation/PawnPresenter.ts",
+      "first_evidence": "src/game/animation/PawnPresenter.ts:201 --       tween({ targets: actor, x: strikeX - 5, duration: strikeDuration, ease: 'Quad.easeInOut' });",
+      "independent_reviewers": [
+        "julik-frontend-races"
+      ],
+      "line": 201,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "julik-frontend-races"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Store and stop the actor approach tween in impact before setting the actor to strikeX. Verify the first contact frame at Normal and Fast speed.",
+      "title": "Approach tween can overwrite the contact pose",
+      "why_it_matters": "The scene Clock can dispatch the impact callback while the tween still owns actor.x. On that update the TweenManager can write the pre-contact approach position back after the impact snap, reducing or removing the intended contact overlap as the defender recoils. Chess state remains intact.",
+      "protected_subject": "concurrency",
+      "validation_status": "confirmed",
+      "validation_reason": "When the impact Clock callback precedes the TweenManager update at the end of approach, Phaser 3.90.0 starts the tween at zero delta and can still assign the old strikeX minus five target after the callback sets strikeX, so the snapshot permits the overwrite even though its frame-level incidence was not measured."
+    },
+    {
+      "#": 5,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/animation/PawnPresenter.ts:98 --         .setFlipX(defenderFlipX(fireworm || illustratedPawn ? 1 : fallback.facing ?? 1, START_X, DEFENDER_X));",
+        "src/game/animation/PawnPresenter.ts:81 --     const art = scene.add.image(0, 0, pawnTexture(faction), 0).setOrigin(0.5, PAWN_ORIGIN).setScale(ACTOR_SCALE);",
+        "src/game/animation/PawnPresenter.ts:182 --         piece.setPosition(point.x, point.y).setScale(0.14);",
+        "e2e/pawnFixtures.js:4 --   { faction: 'hooligan', squares: ['e2', 'e4', 'd7', 'd5', 'e4', 'd5'], before: 'white', after: 'black' },",
+        "src/game/scenes/BoardScene.ts:42 --       x: this.boardOffsetX + (square.charCodeAt(0) - 97 + 0.5) * this.squareSize,",
+        "docs/FIREWORM_BENCHMARK.md:8 -- - Face characters toward their opponent. Keep silhouettes and poses connected, expressive and legible at phone scale."
+      ],
+      "file": "src/game/animation/PawnPresenter.ts",
+      "first_evidence": "src/game/animation/PawnPresenter.ts:98 --         .setFlipX(defenderFlipX(fireworm || illustratedPawn ? 1 : fallback.facing ?? 1, START_X, DEFENDER_X));",
+      "independent_reviewers": [
+        "correctness"
+      ],
+      "line": 98,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "correctness"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Keep the character positions on their originating sides by mirroring the pawn stage geometry for right-origin attacks. Apply the same direction to both sprite facings, the strike seam and recoil while preserving text direction and actual destination coordinates. Alternatively handle facing during the entry transition before the full-size poses are visible.",
+      "title": "Right-origin pawn attacks emerge facing away",
+      "why_it_matters": "For the standard playable Hooligan fixture e4\u00d7d5, the attacker enters from a square to the right of its opponent while permanently facing right, and the defender is permanently flipped to face left. They initially face apart and cross one another during entry. The benchmark calls for the characters to emerge and face each other."
+    },
+    {
+      "#": 6,
+      "autofix_class": "gated_auto",
+      "confidence": 75,
+      "evidence": [
+        "src/game/scenes/AttackScene.ts:199 -- defender: point(pawn ? context.defenderSquare ?? context.moveTo : context.moveTo),",
+        "src/tests/game_manager_lifecycle.test.ts:12 -- vi.mock('../game/scenes/AttackScene', () => ({ AttackScene: class {} }));",
+        "src/tests/game_manager_lifecycle.test.ts:133 -- expect(director.getCurrentContext()).toMatchObject({ moveTo: to, defenderSquare: victim, attackDefinitionId: attack });",
+        "e2e/pawnFixtures.js:4\u20135 contain standard diagonal pawn captures only."
+      ],
+      "file": "src/game/scenes/AttackScene.ts",
+      "first_evidence": "src/game/scenes/AttackScene.ts:199 -- defender: point(pawn ? context.defenderSquare ?? context.moveTo : context.moveTo),",
+      "independent_reviewers": [
+        "testing"
+      ],
+      "line": 199,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "testing"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Exercise a legal en passant pawn capture through the normal Playwright board, or the real AttackScene with distinct mocked board centers. Assert the defender stages from the captured square and that the attacker returns to the distinct destination.",
+      "title": "En passant origin is untested at the scene boundary",
+      "why_it_matters": "The new en passant test proves the manager supplies the captured square and that chess commits correctly. The mocked AttackScene means it still passes if the real scene points the defender origin at the empty destination, which reproduces the visual issue this change addresses. A scene-level assertion of the rendered/start origin would verify the last hop."
+    },
+    {
+      "#": 7,
+      "autofix_class": "manual",
+      "confidence": 75,
+      "evidence": [
+        "src/game/scenes/AttackScene.ts:226 --           if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }",
+        "src/game/scenes/AttackScene.ts:229 --           this.cancelBishopLoad = loadBishop(this, bishopActive ? context.attackerCharacterId as BishopId : null, available => {",
+        "src/game/scenes/AttackScene.ts:238 --           this.cancelBatch5DefenderLoad = loadBatch5(this, batch5Defender, () => {",
+        "src/game/animation/bishopAssets.ts:6 -- const LOAD_TIMEOUT_MS = 15000;",
+        "src/game/animation/batch5Assets.ts:20 --   const timeout=setTimeout(()=>settle(false),15000);",
+        "src/game/animation/PawnPresenter.ts:112 --       target.add(scene.add.ellipse(0, center, radiusX * 2, radiusY * 2, fallback.color === 'b' ? 0x345c75 : 0x93662d)",
+        "src/game/scenes/AttackScene.ts:226 \u2014           if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }",
+        "src/game/animation/bishopAssets.ts:6 \u2014 const LOAD_TIMEOUT_MS = 15000;",
+        "src/game/animation/batch5Assets.ts:20 \u2014   const timeout=setTimeout(()=>settle(false),15000);",
+        "Chess.js validated d4 e5 a3 Bc5 dxc5, which produces a white pawn capture of the black f8 bishop. Its identity is Killer, so cold Killer ready artwork gates starting the pawn timeline. Holding only that response still leaves the required attacker available."
+      ],
+      "file": "src/game/scenes/AttackScene.ts",
+      "first_evidence": "src/game/scenes/AttackScene.ts:226 --           if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }",
+      "independent_reviewers": [
+        "reliability",
+        "adversarial"
+      ],
+      "line": 226,
+      "owner": "downstream-resolver",
+      "pre_existing": false,
+      "requires_verification": true,
+      "reviewers": [
+        "reliability",
+        "adversarial"
+      ],
+      "severity": "P2",
+      "suggested_fix": "Allow the defender-only Bishop and Batch 5 loads to accept a bounded timeout and pass a short pawn-specific value from AttackScene, leaving existing caller defaults unchanged. Exercise a pawn capture against a held Bishop artwork request and verify the fallback progresses once while the late image cannot restart it.",
+      "title": "Optional defender artwork can stall pawn captures",
+      "why_it_matters": "A player capturing a Bishop or Batch 5 character with a pawn can remain input-locked at \u201cGetting ready\u2026\u201d for 15 seconds when the optional defender image request stalls, even after the pawn atlas is ready. The new start gate waits for the defender loader's unchanged long timeout, despite PawnPresenter having an immediate generic fallback. A shorter, pawn-specific defender timeout would retain the richer art when available and let the short capture begin when it is missing.",
+      "protected_subject": "concurrency"
+    }
+  ],
+  "triage_groups": [
+    {
+      "title": "Defender artwork and failure",
+      "findings": [
+        1,
+        2,
+        7
+      ],
+      "context": "A pawn capture must use available art and finish promptly when an image fails.",
+      "preferred_resolution": "Use existing defender textures with a pawn-specific load limit, then assert immediate error completion before advancing the clock.",
+      "why": "This preserves fidelity while keeping players out of a long input lock."
+    },
+    {
+      "title": "Staging and contact",
+      "findings": [
+        4,
+        5,
+        6
+      ],
+      "context": "The pawns must approach from the correct squares and remain connected through impact.",
+      "preferred_resolution": "Fix facing and stop the approach tween at contact, then exercise en passant origins at the scene boundary.",
+      "why": "The fixtures cover normal board entry, impact, and a capture with distinct origin and destination."
+    }
+  ],
+  "pre_existing_findings": [],
+  "requirements_completeness": {
+    "plan_source": "explicit",
+    "requirements": [
+      {
+        "id": "R1",
+        "status": "met",
+        "evidence": "The approved artwork gate, character studies and two storyboards are included."
+      },
+      {
+        "id": "R2",
+        "status": "met",
+        "evidence": "One presentation per faction is shared across pawn files. The Normal durations are 1.9 and 2.0 seconds. Finding #3 addresses how the director selects that presentation."
+      },
+      {
+        "id": "R3",
+        "status": "partially addressed",
+        "evidence": "The real board, illustrated poses, impact and comic fade are implemented. Findings #1, #4 and #5 identify defects in defender selection, contact and entry facing."
+      },
+      {
+        "id": "R4",
+        "status": "met",
+        "evidence": "The snapshot preserves chess authority and uses the existing lifecycle for the two new capture presentations. Findings #2, #6 and #7 address what the tests prove and a load delay."
+      },
+      {
+        "id": "R5",
+        "status": "partially addressed",
+        "evidence": "The implementation and recorder are present. Recording output and the draft PR are intentionally handled by the delivery stage after this snapshot review."
+      }
+    ],
+    "implementation_units": [
+      {
+        "id": "U1",
+        "status": "met",
+        "evidence": "The approved concepts and storyboards are included."
+      },
+      {
+        "id": "U2",
+        "status": "partially addressed",
+        "evidence": "The two capture presentations are implemented and covered by setup, lifecycle and move tests. Seven confirmed findings apply to this snapshot."
+      },
+      {
+        "id": "U3",
+        "status": "partially addressed",
+        "evidence": "The recording scripts are included. Finished videos and the draft PR are intentional delivery follow-ups."
+      }
+    ],
+    "unrequested_behavior_rules": []
+  },
+  "learnings": [],
+  "agent_native_gaps": [],
+  "deployment_notes": [],
+  "residual_risks": [
+    "AGENTS.md:49 distinguishes agent inspection and automated assertions from owner acceptance. The inspected 360 \u00d7 800 Hooligan contact frames show foreground contact, while final motion and real-phone readability still require owner review."
+  ],
+  "testing_gaps": [
+    "Fast and reduced-motion Playwright cases confirm completion and chess parity. The 30-second wait after advancing the nominal budget permits normal-speed playback and does not assert the reduced-motion contact presentation."
+  ],
+  "coverage": {
+    "depth": "full",
+    "notes": [
+      "Reviewed task-owned staged snapshot. Validation should use the snapshot diff for cited lines because caller follow-up edits may already exist in the live tree.",
+      "Project standards use the AGENTS.md fallback.",
+      "No different-provider CLI was installed. The in-process adversarial reviewer covered this lens."
+    ],
+    "mode_aware_demotions": 0,
+    "validator_shortcut_skipped": 0,
+    "failed_reviewers": [],
+    "suppressed_by_confidence": {},
+    "first_evidence_backfilled": 0,
+    "validator": {
+      "batch": "verdicts received",
+      "confirmed": 7,
+      "rejected": 0,
+      "unresolved": 0,
+      "malformed": 0,
+      "failed": 0,
+      "shortcut_skipped": 0
+    }
+  },
+  "peer": {
+    "outcome": "in-process-fallback",
+    "coverage": "No different-provider CLI was installed. The in-process adversarial reviewer covered this lens."
+  },
+  "artifact_path": "/tmp/compound-engineering-1000/ce-code-review/dragon-chess-batch6.GZpXyj",
+  "run_id": "dragon-chess-batch6.GZpXyj"
+}
