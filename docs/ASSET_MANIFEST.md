@@ -73,3 +73,7 @@ Original connected poses for three rook dragons and Stoick are encoded as on-dem
 ## Batch 6 barbarian pawns
 
 The Hooligan and Meathead each use one on-demand WebP atlas with six connected poses. See [production artwork provenance](../public/art/batch6/PROVENANCE.md) and the [approved storyboard](reviews/batch6-artwork-gate.md). The battle presenter uses the actual game board for default staging.
+
+## Illustrated board tokens
+
+`public/art/board-pieces/pieces.webp` and its named frame manifest contain the 18 board designs used across all 32 opening squares and standard promotions. The board falls back to faction markers and chess silhouettes when a portrait is unavailable. See the [board atlas provenance](../public/art/board-pieces/PROVENANCE.md) for the source pose map and mockups.

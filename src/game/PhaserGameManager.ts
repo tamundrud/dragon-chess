@@ -5,6 +5,7 @@ import { AttackDirector } from './animation/AttackDirector';
 import { BoardScene } from './scenes/BoardScene';
 import { AttackScene } from './scenes/AttackScene';
 import { AudioController } from './audio/AudioController';
+import { boardCharacterIds } from './characters/boardPieceArt';
 
 export class PhaserGameManager {
   private game: Phaser.Game | null = null;
@@ -40,7 +41,7 @@ export class PhaserGameManager {
       parent: containerId,
       width: '100%',
       height: '100%',
-      backgroundColor: '#050505',
+      transparent: true,
       scale: {
         mode: Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -77,7 +78,8 @@ export class PhaserGameManager {
         const legalMoves = this.boardScene.getInputController().getSelectedSquare()
           ? this.controller.getLegalMoves(this.boardScene.getInputController().getSelectedSquare()!).map((m) => m.to)
           : [];
-        this.boardScene.updateBoardState(board, legalMoves, lastMove, status);
+        const characterIds = boardCharacterIds(board, square => this.controller.getCharacterId(square));
+        this.boardScene.updateBoardState(board, legalMoves, lastMove, status, characterIds);
       }
     });
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import { BoardScene } from '../scenes/BoardScene';
+import { boardCharacterIds } from '../characters/boardPieceArt';
 import { FirewormPresenter } from '../animation/FirewormPresenter';
 import { frameFireworm, preloadFireworm } from '../animation/firewormAssets';
 import { fitAttackArtwork } from '../animation/attackLayout';
@@ -27,11 +28,17 @@ export default function FirewormPreview() {
   useEffect(() => {
     let disposed = false;
     let fixture = createFirewormProofFixture('rook');
+    const showBoard = (scene: BoardScene) => {
+      const { controller } = fixture;
+      const board = controller.getBoard();
+      const ids = boardCharacterIds(board, square => controller.getCharacterId(square));
+      scene.updateBoardState(board, [], controller.getLastMove(), controller.getStatus(), ids);
+    };
     class ProofBoard extends BoardScene {
       create() {
         if (disposed) return;
         super.create(); this.getInputController().setLocked(true);
-        this.updateBoardState(fixture.controller.getBoard(), [], fixture.controller.getLastMove(), fixture.controller.getStatus());
+        showBoard(this);
         this.scene.launch('FirewormProof');
       }
     }
@@ -63,7 +70,6 @@ export default function FirewormPreview() {
         };
         fit(); this.scale.on('resize',fit);
         const presenter = new FirewormPresenter(this,parent,status,attacker,defender);
-        const showBoard = () => board.updateBoardState(fixture.controller.getBoard(),[],fixture.controller.getLastMove(),fixture.controller.getStatus());
         const point = (square: string) => {
           const p = board.getSquareCenter(square); const layout = fitAttackArtwork(this.scale.width,this.scale.height);
           return {x:(p.x-layout.x)/layout.scale,y:(p.y-layout.y)/layout.scale};
@@ -72,12 +78,12 @@ export default function FirewormPreview() {
           presenter.cleanup();
           fixture = createFirewormProofFixture(options.current.target);
           const current = fixture; const opts = {...options.current};
-          showBoard(); active = true; activePresentation = opts.presentation; fit();
+          showBoard(board); active = true; activePresentation = opts.presentation; fit();
           const appearance = resolveFirewormDefender(current.context);
           setCaption(`Fireworm · rook → ${appearance.label.toLowerCase()} · ${opts.presentation === 'board'?'foreground over board':'painted arena'}`);
           const done = () => {
             if(disposed || fixture !== current) return;
-            current.controller.commitMove(current.request); showBoard(); active = false; fit();
+            current.controller.commitMove(current.request); showBoard(board); active = false; fit();
             setPhase('idle'); status.setText('Back to the board · ready to replay');
           };
           if(opts.mode === 'instant') {done();return;}
@@ -119,6 +125,6 @@ export default function FirewormPreview() {
       <label><input type="checkbox" checked={reduced} onChange={e=>{setReduced(e.target.checked);options.current.reduced=e.target.checked;}}/> Reduced motion</label>
     </div>
     <p className="fireworm-note" aria-live="polite">{caption}<br/>{phase==='idle'?'Ready to replay':phase} · Changes apply on Replay.</p>
-    <footer>Fireworm choreography approved · original artwork.<br/>Other character portraits remain temporary.</footer>
+    <footer>Fireworm choreography approved · original artwork.</footer>
   </main>;
 }

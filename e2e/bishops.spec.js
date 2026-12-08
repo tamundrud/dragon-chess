@@ -21,14 +21,14 @@ for (const [name, squares, next] of cases) test(`${name} capture completes, undo
   await page.clock.runFor(600); await expect(ui).toHaveAttribute('data-attack-state','impact'); await expectCanvasSized(page); await captureScreenshot(page,info,`${name}-impact-rotated`);
   await page.setViewportSize(original); await page.clock.runFor(64); await expectCanvasSized(page);
   await page.clock.runFor(3000); await expect(ui).toHaveAttribute('data-attack-state','idle');
-  if (name === 'toothless' || name === 'killer') await expect(page.locator('#game-status-banner')).toHaveText(`CHECK! (${next === 'black' ? 'Black' : 'White'} TO MOVE)`);
+  if (name === 'toothless' || name === 'killer') await expect(page.locator('#game-status-banner .chess-faction-turn')).toHaveText(`${next === 'black' ? 'Black' : 'White'} in check`);
   else await expectTurn(page,next);
   await activate(page.getByRole('button',{name:'Undo',exact:true}));
   for (const square of squares.slice(-2)) { await tapSquare(page,square); await page.clock.runFor(32); }
   await expect(ui).toHaveAttribute('data-attack-state','preparing');
   await page.keyboard.press('Escape'); await page.clock.runFor(5000);
   await expect(ui).toHaveAttribute('data-attack-state','idle');
-  if (name === 'toothless' || name === 'killer') await expect(page.locator('#game-status-banner')).toHaveText(`CHECK! (${next === 'black' ? 'Black' : 'White'} TO MOVE)`);
+  if (name === 'toothless' || name === 'killer') await expect(page.locator('#game-status-banner .chess-faction-turn')).toHaveText(`${next === 'black' ? 'Black' : 'White'} in check`);
   else await expectTurn(page,next);
 });
 

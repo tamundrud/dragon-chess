@@ -54,8 +54,8 @@ export async function tapSquare(page, square) {
 }
 
 export async function expectTurn(page, color) {
-  await expect(page.locator('#game-status-banner')).toHaveText(
-    color === 'white' ? "WHITE'S TURN (GOLDEN VIKINGS)" : "BLACK'S TURN (OBSIDIAN CLAN)",
+  await expect(page.locator('#game-status-banner .chess-faction-turn')).toHaveText(
+    color === 'white' ? 'White to move' : 'Black to move',
   );
 }
 

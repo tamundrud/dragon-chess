@@ -37,7 +37,7 @@ describe('Dragon Chess Phase 1 Scaffold Smoke Tests', () => {
     fireEvent.click(newGameBtn);
 
     // Verify Game UI elements
-    expect(screen.getByText("WHITE'S TURN (GOLDEN VIKINGS)")).toBeInTheDocument();
+    expect(screen.getByText('White to move')).toBeInTheDocument();
     expect(screen.getByText('Undo')).toBeInTheDocument();
     expect(screen.getByText('Restart')).toBeInTheDocument();
   });
