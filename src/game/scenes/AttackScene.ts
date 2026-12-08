@@ -136,7 +136,8 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
 
     const skipContainer = this.skipContainer = this.add.container(width / 2, height * 0.85, [skipBg, this.skipButtonText]);
     skipContainer.setSize(120, 40);
-    skipContainer.setInteractive(new Phaser.Geom.Rectangle(-60, -20, 120, 40), Phaser.Geom.Rectangle.Contains);
+    // Phaser offsets input by the container origin. Use the rectangle from setSize.
+    skipContainer.setInteractive();
     
     skipContainer.on('pointerdown', (pointer: Phaser.Input.Pointer, localX: number, localY: number, event: Phaser.Types.Input.EventData) => {
       event.stopPropagation();
