@@ -54,7 +54,13 @@ test('deliberate Skip completes a capture and Undo restores exactly one move', a
   const canvas = page.locator('#phaser-container canvas');
   const box = await canvas.boundingBox();
   if (!box) throw new Error('Missing canvas');
-  await tapCanvas(page, { x: box.width / 2, y: box.height * 0.9 });
+  const skipCenter = { x: box.width / 2, y: box.height * 0.9 };
+  // A tap above and left of the painted button must leave the capture running.
+  await tapCanvas(page, { x: skipCenter.x - 75, y: skipCenter.y - 25 });
+  await page.clock.runFor(32);
+  await expect(page.locator('#game-ui')).not.toHaveAttribute('data-attack-state', 'idle');
+  // The lower-right portion of the painted button must respond as well.
+  await tapCanvas(page, { x: skipCenter.x + 45, y: skipCenter.y + 12 });
   await page.clock.runFor(32);
   await expect(page.locator('#game-ui')).toHaveAttribute('data-attack-state', 'idle');
   await expect(page.getByText('Black to move', { exact: true })).toBeVisible();
