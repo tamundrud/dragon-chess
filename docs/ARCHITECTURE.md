@@ -92,7 +92,7 @@ Must not own chess rules.
 - **Cancellation**: Leaving a game aborts the presentation, removes callbacks/timers, and does not commit the pending capture. Destroy also disconnects the board parent ResizeObserver.
 - **State Protection**: When an attack starts, `ChessGameController.setInputLocked(true)` prevents duplicate moves or UI actions (undo/restart) until the lifecycle completes.
 - **Presenter Routing**: `AttackScene` registers with `AttackDirector` and delegates Fireworm rook captures to `FirewormPresenter` and procedural Fire Dragon captures to `FireDragonPresenter`. Other attack definitions use generic temporary art and motion; registry entries do not imply dedicated choreography.
-- **Audio Status**: `AudioController.playSound()` checks preferences/unlock state and plays optional MP3 cues through HTML Audio with missing-file/rejection tolerance. No sound pack is shipped.
+- **Audio** — `AudioController` loads original sounds after browser activation and mixes effects separately from the optional music and ambience. Capture cues follow presenter beats and are canceled with the active presentation. Board and result cues follow successful commits. Missing media leaves gameplay available.
 - **Data-Driven Registries**: Both `CharacterRegistry` and `AttackRegistry` provide clean decoupling between piece types, character identities, and presentation choreography.
 
 ## Export & Continued Work

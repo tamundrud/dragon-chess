@@ -7,9 +7,21 @@ const DEFAULT_SETTINGS: GameSettings = {
   animationEnabled: true,
   animationMode: 'normal',
   reducedMotion: false,
-  mute: false,
-  volume: 0.8,
+  effectsMuted: false,
+  effectsVolume: 0.8,
+  musicMuted: false,
+  musicVolume: 0.45,
+  musicEnabled: false,
+  ambienceEnabled: false,
 };
+
+function clampVolume(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback;
+}
+
+function settingFlag(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
 
 export class SettingsStore {
   private static instance: SettingsStore;
@@ -33,7 +45,21 @@ export class SettingsStore {
         const stored = window.localStorage.getItem(STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
-          return { ...DEFAULT_SETTINGS, ...parsed };
+          if (parsed && typeof parsed === 'object') {
+            return {
+              attackPresentation: parsed.attackPresentation === 'arena' ? 'arena' : DEFAULT_SETTINGS.attackPresentation,
+              animationMode: parsed.animationMode === 'fast' || parsed.animationMode === 'instant'
+                ? parsed.animationMode : DEFAULT_SETTINGS.animationMode,
+              animationEnabled: settingFlag(parsed.animationEnabled, DEFAULT_SETTINGS.animationEnabled),
+              reducedMotion: settingFlag(parsed.reducedMotion, DEFAULT_SETTINGS.reducedMotion),
+              effectsMuted: settingFlag(parsed.effectsMuted, settingFlag(parsed.mute, DEFAULT_SETTINGS.effectsMuted)),
+              effectsVolume: clampVolume(parsed.effectsVolume, clampVolume(parsed.volume, DEFAULT_SETTINGS.effectsVolume)),
+              musicMuted: settingFlag(parsed.musicMuted, DEFAULT_SETTINGS.musicMuted),
+              musicVolume: clampVolume(parsed.musicVolume, DEFAULT_SETTINGS.musicVolume),
+              musicEnabled: settingFlag(parsed.musicEnabled, DEFAULT_SETTINGS.musicEnabled),
+              ambienceEnabled: settingFlag(parsed.ambienceEnabled, DEFAULT_SETTINGS.ambienceEnabled),
+            };
+          }
         }
       }
     } catch (e) {
@@ -60,11 +86,9 @@ export class SettingsStore {
     this.settings = {
       ...this.settings,
       ...partial,
+      effectsVolume: clampVolume(partial.effectsVolume, this.settings.effectsVolume),
+      musicVolume: clampVolume(partial.musicVolume, this.settings.musicVolume),
     };
-    // Ensure volume stays in bounds
-    if (typeof this.settings.volume === 'number') {
-      this.settings.volume = Math.max(0, Math.min(1, this.settings.volume));
-    }
     this.saveToStorage();
     this.notifyListeners();
   }

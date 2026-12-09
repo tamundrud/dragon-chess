@@ -121,8 +121,8 @@ test('settings uses a modal focus boundary and preserves disabled values and the
   await expect(close).toBeFocused();
   const fast = dialog.locator('#mode-btn-fast');
   const animations = dialog.getByLabel('Battle Animations', { exact: true });
-  const volume = dialog.getByRole('slider', { name: 'Volume' });
-  const mute = dialog.getByLabel('Mute Sound', { exact: true });
+  const volume = dialog.getByRole('slider', { name: 'Sound Effects Volume' });
+  const mute = dialog.getByLabel('Mute Sound Effects', { exact: true });
   await activate(fast);
   await activate(animations);
   await expect(fast).toBeDisabled();
@@ -169,7 +169,7 @@ test('paintings can fail to load without blocking play or short landscape settin
   const body = dialog.locator('.storybook-settings-body');
   expect(await body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
   await expect(done).toBeInViewport({ ratio: 1 });
-  const slider = dialog.getByRole('slider', { name: 'Volume' });
+  const slider = dialog.getByRole('slider', { name: 'Sound Effects Volume' });
   await slider.scrollIntoViewIfNeeded();
   await expect(slider).toBeInViewport();
   await expect(done).toBeInViewport({ ratio: 1 });

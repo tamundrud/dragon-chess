@@ -75,11 +75,11 @@ export class Batch5Presenter implements AttackPresenter {
     at(950,()=>{ if (id !== 'valhallarama') pose(1);
       tween({targets:actor,x:id === 'valhallarama' ? 330 : id === 'hairy_scary_librarian' ? 400 : 360,y:actorY,duration:500,ease:'Cubic.easeInOut'}); });
     if (id === 'hairy_scary_librarian') {
-      at(1050,()=>{pose(2);tween({targets:actor,angle:-5,duration:180});});
-      at(1300,()=>{pose(3);tween({targets:actor,angle:5,duration:180});});
-      at(1550,()=>{pose(4);tween({targets:actor,angle:0,duration:120});});
+      at(1050,()=>{settings.audioBeat?.('release');pose(2);tween({targets:actor,angle:-5,duration:180});});
+      at(1300,()=>{settings.audioBeat?.('release');pose(3);tween({targets:actor,angle:5,duration:180});});
+      at(1550,()=>{settings.audioBeat?.('release');pose(4);tween({targets:actor,angle:0,duration:120});});
     }
-    if (id === 'valhallarama') at(1550,()=>{pose(2); tween({targets:actor,x:470,y:contactY,duration:150,ease:'Sine.easeOut'});});
+    if (id === 'valhallarama') at(1550,()=>{settings.audioBeat?.('release');pose(2); tween({targets:actor,x:470,y:contactY,duration:150,ease:'Sine.easeOut'});});
     at(1700,()=>{ say('impact', id === 'mogadon' ? 'Shield bump!' : id === 'valhallarama' ? 'A cheeky tap!' : 'A dazzling flourish!');
       const star=scene.add.star(id === 'valhallarama' ? targetX+50 : targetX-35,id === 'valhallarama' ? (appearance.texture ? 320 : 355) : 390,5,4,12,0xffdf7c,0.95); effects.add(star);
       tween({targets:star,alpha:0,scaleX:1.5,scaleY:1.5,duration:320});

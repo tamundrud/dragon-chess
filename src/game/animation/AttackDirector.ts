@@ -1,12 +1,14 @@
 import { ChessMoveResult } from '../../chess/chessTypes';
 import { SettingsStore } from '../../settings/SettingsStore';
 import { AudioController } from '../audio/AudioController';
+import { captureCues, type BattleBeat } from '../audio/cues';
 import { CharacterRegistry } from '../characters/CharacterRegistry';
 import { AttackContext, AttackDefinition, AttackLifecycleState, AttackPresenter } from './attackTypes';
 import { AttackRegistry } from './AttackRegistry';
+import { pawnAttacker } from './pawnAssets';
 
 export type AttackLifecycleListener = (state: AttackLifecycleState, context: AttackContext | null) => void;
-export type AttackCompletionCallback = () => void;
+export type AttackCompletionCallback = (reachedImpact: boolean) => void;
 
 export class AttackDirector {
   private static instance: AttackDirector;
@@ -20,6 +22,7 @@ export class AttackDirector {
   private presenter: AttackPresenter | null = null;
   private activePresenter: AttackPresenter | null = null;
   private sequence = 0;
+  private reachedImpact = false;
 
   private constructor() {}
 
@@ -66,6 +69,7 @@ export class AttackDirector {
     }
 
     const sequence = ++this.sequence;
+    this.reachedImpact = false;
     const isCurrent = () => this.sequence === sequence;
     const complete = () => {
       if (!isCurrent()) return;
@@ -113,48 +117,70 @@ export class AttackDirector {
     const durationScale = settings.animationMode === 'fast' ? 0.35 : 1.0;
     const reducedMotion = settings.reducedMotion;
 
+    const audio = AudioController.getInstance();
+    const pawn = pawnAttacker(this.currentContext);
+    const cues = captureCues(pawn ? `${pawn}_pawn` : attackerChar.id);
+    const cueIds = Object.values(cues).flat();
+    audio.preload([...cueIds, 'light_hit']);
+    const audioBeat = (beat: BattleBeat) => {
+      if (!isCurrent()) return;
+      if (beat === 'breathEnd') {
+        audio.stopBreath();
+        return;
+      }
+      if (reducedMotion && beat !== 'contact') return;
+      const ids = reducedMotion && beat === 'contact' ? ['light_hit'] : cues[beat];
+      if (!ids) return;
+      for (const id of ids) {
+        const flame = id === 'flame' || id === 'killer_flame';
+        const limit = durationScale < 1 && !flame ? .14 : reducedMotion ? .11 : undefined;
+        audio.playSound(id, 'capture', limit);
+      }
+    };
+    const presenterPhase = (phase: AttackLifecycleState) => {
+      if (!isCurrent()) return;
+      if (phase === 'attacking') audioBeat('launch');
+      if (phase === 'impact' && !this.reachedImpact) {
+        this.reachedImpact = true;
+        audioBeat('contact');
+      }
+      if (phase === 'recovering') audioBeat('recover');
+      this.transitionTo(phase);
+    };
+
     // If an AttackPresenter (like AttackScene) is registered, delegate timeline and animation timing to it.
     if (this.presenter) {
       this.activePresenter = this.presenter;
       this.activePresenter.playAttack(
         this.currentContext,
         attackDef,
-        { durationScale, reducedMotion, presentation: settings.attackPresentation },
-        (phase: AttackLifecycleState) => {
-          if (isCurrent()) this.transitionTo(phase);
-        },
+        { durationScale, reducedMotion, presentation: settings.attackPresentation, audioBeat },
+        presenterPhase,
         complete
       );
       return true;
     }
 
     // Fallback timer schedule for headless testing when no presenter is registered
-    const audio = AudioController.getInstance();
-    if (attackDef.soundCueIds && attackDef.soundCueIds.length > 0) {
-      audio.playSound(attackDef.soundCueIds[0]);
-    }
-
     const prepDuration = Math.max(100, Math.floor(attackDef.anticipationDuration * durationScale));
     const strikeDuration = Math.max(100, Math.floor(attackDef.strikeDuration * durationScale));
     const recoveryDuration = Math.max(100, Math.floor(attackDef.recoveryDuration * (reducedMotion ? 0.5 : durationScale)));
 
     this.scheduleTimeout(() => {
       if (isCurrent() && this.state === 'preparing') {
-        this.transitionTo('attacking');
-        if (attackDef.soundCueIds[1]) audio.playSound(attackDef.soundCueIds[1]);
+        presenterPhase('attacking');
       }
     }, prepDuration);
 
     this.scheduleTimeout(() => {
       if (isCurrent() && this.state === 'attacking') {
-        this.transitionTo('impact');
-        if (attackDef.soundCueIds[2]) audio.playSound(attackDef.soundCueIds[2]);
+        presenterPhase('impact');
       }
     }, prepDuration + strikeDuration);
 
     this.scheduleTimeout(() => {
       if (isCurrent() && this.state === 'impact') {
-        this.transitionTo('recovering');
+        presenterPhase('recovering');
       }
     }, prepDuration + strikeDuration + Math.min(400, Math.floor(attackDef.impactTime * durationScale * 0.4)));
 
@@ -175,7 +201,7 @@ export class AttackDirector {
       return;
     }
     this.clearScheduledTimeouts();
-    AudioController.getInstance().stopAll();
+    AudioController.getInstance().stopCapture();
     const sequence = this.sequence;
     if (this.activePresenter) {
       try {
@@ -202,8 +228,9 @@ export class AttackDirector {
   private finishCleanup(): void {
     ++this.sequence;
     this.clearScheduledTimeouts();
-    AudioController.getInstance().stopAll();
+    AudioController.getInstance().stopCapture();
     const callback = this.onCompleteCallback;
+    const reachedImpact = this.reachedImpact;
     this.onAbortCallback = null;
     this.onCompleteCallback = null;
     const presenter = this.activePresenter;
@@ -220,7 +247,7 @@ export class AttackDirector {
     this.state = 'idle';
     this.notifyListeners();
     if (callback) {
-      callback();
+      callback(reachedImpact);
     }
   }
 

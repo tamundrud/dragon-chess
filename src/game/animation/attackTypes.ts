@@ -1,3 +1,4 @@
+import type { BattleBeat } from '../audio/cues';
 import type { PieceColor, PieceType } from '../../chess/chessTypes';
 import type { AttackPresentation } from '../../settings/settingsTypes';
 
@@ -38,6 +39,7 @@ export interface AttackContext {
 
 export interface AttackPlaybackSettings {
   durationScale: number;
+  audioBeat?: (beat: BattleBeat) => void;
   reducedMotion: boolean;
   presentation?: AttackPresentation;
   origins?: () => { attacker: { x: number; y: number }; defender: { x: number; y: number }; destination: { x: number; y: number } };

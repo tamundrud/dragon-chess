@@ -82,7 +82,7 @@ test('settings keyboard shortcuts do not skip an active capture', async ({ page 
   const game = page.locator('#game-ui');
   await activate(page.locator('#game-settings-btn'));
   const dialog = page.getByRole('dialog', { name: 'Settings' });
-  const mute = dialog.getByLabel('Mute Sound', { exact: true });
+  const mute = dialog.getByLabel('Mute Sound Effects', { exact: true });
   await mute.press('Space');
   await expect(mute).toBeChecked();
   await page.clock.runFor(32);
