@@ -14,7 +14,7 @@ describe('Dragon Chess Phase 1 Scaffold Smoke Tests', () => {
 
   it('renders the application shell and start menu without errors', () => {
     render(<App />);
-    expect(screen.getByText('DRAGON CHESS')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dragon Chess' })).toBeInTheDocument();
     expect(screen.getByText('New Game')).toBeInTheDocument();
     expect(screen.getByText('Settings')).toBeInTheDocument();
   });
@@ -24,11 +24,13 @@ describe('Dragon Chess Phase 1 Scaffold Smoke Tests', () => {
     const settingsBtn = screen.getByText('Settings');
     fireEvent.click(settingsBtn);
 
-    expect(screen.getByText('Game Settings')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
     expect(screen.getByText('Battle Animations')).toBeInTheDocument();
 
     const closeBtn = screen.getByLabelText('Close settings');
     fireEvent.click(closeBtn);
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).not.toBeInTheDocument();
+    expect(settingsBtn).toHaveFocus();
   });
 
   it('can start a new game and transition to GameUI', () => {

@@ -76,6 +76,28 @@ test('deliberate Skip completes a capture and Undo restores exactly one move', a
   await expect(page.locator('#game-ui')).toHaveAttribute('data-attack-state', 'idle');
 });
 
+test('settings keyboard shortcuts do not skip an active capture', async ({ page }) => {
+  await openGame(page, { pausedClock: true });
+  await startCapture(page, { pausedClock: true });
+  const game = page.locator('#game-ui');
+  await activate(page.locator('#game-settings-btn'));
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  const mute = dialog.getByLabel('Mute Sound', { exact: true });
+  await mute.press('Space');
+  await expect(mute).toBeChecked();
+  await page.clock.runFor(32);
+  await expect(game).not.toHaveAttribute('data-attack-state', 'idle');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.clock.runFor(32);
+  await expect(game).not.toHaveAttribute('data-attack-state', 'idle');
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(32);
+  await expect(game).toHaveAttribute('data-attack-state', 'idle');
+  await expect(page.getByText('Black to move', { exact: true })).toBeVisible();
+});
+
 test('leaving a One Eye capture cancels its nested presentation timeline', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = [];

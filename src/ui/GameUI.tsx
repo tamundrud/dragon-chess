@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronsUp, Diamond } from 'lucide-react';
+import { ArrowLeft, ChevronsUp, Diamond, RotateCcw, Undo2 } from 'lucide-react';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, GameStatus, PieceColor } from '../chess/chessTypes';
 import { PhaserGameManager } from '../game/PhaserGameManager';
@@ -11,7 +11,7 @@ import { AttackLifecycleState } from '../game/animation/attackTypes';
 interface GameUIProps {
   controller: ChessGameController;
   onBackToMenu: () => void;
-  onOpenSettings: () => void;
+  onOpenSettings: React.MouseEventHandler<HTMLButtonElement>;
 }
 
 export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpenSettings }) => {
@@ -220,6 +220,7 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
           disabled={!isGameReady || isAttackActive || status.isGameOver || controller.isInputLocked()}
           className="chess-control"
         >
+          <Undo2 size={16} aria-hidden="true" />
           Undo
         </button>
         <button
@@ -228,6 +229,7 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
           disabled={!isGameReady || isAttackActive}
           className="chess-control"
         >
+          <RotateCcw size={16} aria-hidden="true" />
           Restart
         </button>
       </footer>
