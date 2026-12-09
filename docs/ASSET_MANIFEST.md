@@ -77,3 +77,21 @@ The Hooligan and Meathead each use one on-demand WebP atlas with six connected p
 ## Illustrated board tokens
 
 `public/art/board-pieces/pieces.webp` and its named frame manifest contain the 18 board designs used across all 32 opening squares and standard promotions. The board falls back to faction markers and chess silhouettes when a portrait is unavailable. See the [board atlas provenance](../public/art/board-pieces/PROVENANCE.md) for the source pose map and mockups.
+
+## Viking storybook environment
+
+The Berk harbor and timber overlook are original ImageGen paintings approved in
+portrait and landscape on December 8, 2026. The harbor illustrates the main
+menu. The overlook sits behind the transparent chess canvas. Neither contains
+characters, pieces, labels or controls.
+
+| Asset | Source and crop |
+| --- | --- |
+| `public/art/environment/harbor.webp` | Harbor painting, full composition, 1440 × 960 |
+| `public/art/environment/harbor-portrait.webp` | Harbor painting, 461 × 1024 crop centred on the village |
+| `public/art/environment/timber-table.webp` | Timber overlook painting, full composition, 1440 × 960 |
+| `public/art/environment/timber-table-portrait.webp` | Timber overlook painting, 461 × 1024 central crop |
+
+The shell selects one crop per screen and has solid and gradient fallbacks.
+These are decorative backgrounds and are independent of the board atlas and
+capture textures.

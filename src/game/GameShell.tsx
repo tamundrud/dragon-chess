@@ -18,18 +18,23 @@ export const GameShell: React.FC = () => {
     setScreen('menu');
   };
 
+  const handleOpenSettings: React.MouseEventHandler<HTMLButtonElement> = event => {
+    event.currentTarget.focus();
+    setIsSettingsOpen(true);
+  };
+
   return (
     <div id="game-shell" className="min-h-screen w-full bg-[#080808] font-sans selection:bg-[#b8860b] selection:text-[#080808]">
       {screen === 'menu' ? (
         <StartMenu
           onStartGame={handleStartGame}
-          onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenSettings={handleOpenSettings}
         />
       ) : (
         <GameUI
           controller={controller}
           onBackToMenu={handleBackToMenu}
-          onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenSettings={handleOpenSettings}
         />
       )}
 

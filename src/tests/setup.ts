@@ -56,3 +56,9 @@ HTMLCanvasElement.prototype.getContext = function (type: string) {
   return mock2DContext as any;
 } as any;
 HTMLCanvasElement.prototype.toDataURL = () => '';
+
+// jsdom exposes dialog elements without the browser's modal methods.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+}
