@@ -38,6 +38,26 @@ function SettingToggle({ id, label, hint, checked, onChange }: SettingToggleProp
   );
 }
 
+function VolumeSlider({ id, label, value, muted, onChange }: {
+  id: string;
+  label: string;
+  value: number;
+  muted: boolean;
+  onChange: (value: number) => void;
+}) {
+  const percent = `${Math.round(value * 100)}%`;
+  return (
+    <div className="storybook-setting-volume">
+      <div>
+        <label htmlFor={id}>{label}</label>
+        <span aria-hidden="true">{percent}</span>
+      </div>
+      <input id={id} type="range" min="0" max="1" step="0.05" value={value}
+        aria-valuetext={percent} disabled={muted} onChange={event => onChange(event.target.valueAsNumber)} />
+    </div>
+  );
+}
+
 function SettingsDialog({ onClose }: Pick<SettingsModalProps, 'onClose'>) {
   const [settings, updateSettings, resetSettings] = useSettings();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -112,25 +132,18 @@ function SettingsDialog({ onClose }: Pick<SettingsModalProps, 'onClose'>) {
         <div className="storybook-settings-column">
           <SettingToggle id="reduced-motion-toggle" label="Reduced Motion" checked={settings.reducedMotion}
             hint="Gentle fades and less shake" onChange={reducedMotion => updateSettings({ reducedMotion })} />
-          <SettingToggle id="mute-toggle" label="Mute Sound" checked={settings.mute}
-            onChange={mute => updateSettings({ mute })} />
-          <div className="storybook-setting-volume">
-            <div>
-              <label htmlFor="volume-slider">Volume</label>
-              <span aria-hidden="true">{Math.round(settings.volume * 100)}%</span>
-            </div>
-            <input
-              id="volume-slider"
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={settings.volume}
-              aria-valuetext={`${Math.round(settings.volume * 100)}%`}
-              disabled={settings.mute}
-              onChange={event => updateSettings({ volume: event.target.valueAsNumber })}
-            />
-          </div>
+          <SettingToggle id="mute-toggle" label="Mute Sound Effects" checked={settings.effectsMuted}
+            onChange={effectsMuted => updateSettings({ effectsMuted })} />
+          <VolumeSlider id="volume-slider" label="Sound Effects Volume" value={settings.effectsVolume}
+            muted={settings.effectsMuted} onChange={effectsVolume => updateSettings({ effectsVolume })} />
+          <SettingToggle id="music-enabled" label="Background Music" checked={settings.musicEnabled}
+            onChange={musicEnabled => updateSettings({ musicEnabled })} />
+          <SettingToggle id="ambience-enabled" label="Environmental Ambience" checked={settings.ambienceEnabled}
+            onChange={ambienceEnabled => updateSettings({ ambienceEnabled })} />
+          <SettingToggle id="music-muted" label="Mute Music" hint="Also mutes ambience" checked={settings.musicMuted}
+            onChange={musicMuted => updateSettings({ musicMuted })} />
+          <VolumeSlider id="music-volume" label="Music Volume" value={settings.musicVolume}
+            muted={settings.musicMuted} onChange={musicVolume => updateSettings({ musicVolume })} />
         </div>
       </div>
 

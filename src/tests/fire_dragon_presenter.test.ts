@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Phaser from 'phaser';
 import { FireDragonPresenter } from '../game/animation/FireDragonPresenter';
 import { AttackContext, AttackDefinition } from '../game/animation/attackTypes';
-import { AudioController } from '../game/audio/AudioController';
 
 describe('FireDragonPresenter Unit Tests', () => {
   let scene: Phaser.Scene;
@@ -125,30 +124,29 @@ describe('FireDragonPresenter Unit Tests', () => {
     const phases: string[] = [];
     let completed = false;
 
-    const playSoundSpy = vi.spyOn(AudioController.getInstance(), 'playSound').mockImplementation(() => {});
+    const audioBeat = vi.fn();
 
     presenter.playAttack(
       context,
       definition,
-      { durationScale: 1.0, reducedMotion: false },
+      { durationScale: 1.0, reducedMotion: false, audioBeat },
       (phase) => phases.push(phase),
       () => { completed = true; }
     );
 
     expect(phases).toContain('preparing');
     expect(statusText.setText).toHaveBeenCalled();
-    expect(playSoundSpy).toHaveBeenCalledWith('dragon_inhale');
+    expect(audioBeat).toHaveBeenCalledWith('prepare');
 
     // Advance through inhale to attack phase
     vi.advanceTimersByTime(800);
     expect(phases).toContain('attacking');
-    expect(playSoundSpy).toHaveBeenCalledWith('fire_ignite');
-    expect(playSoundSpy).toHaveBeenCalledWith('fire_stream');
+    expect(audioBeat).not.toHaveBeenCalledWith('breathEnd');
 
     // Advance to impact phase
     vi.advanceTimersByTime(800);
     expect(phases).toContain('impact');
-    expect(playSoundSpy).toHaveBeenCalledWith('fire_impact');
+    expect(audioBeat).toHaveBeenCalledWith('breathEnd');
     expect(scene.cameras.main.shake).toHaveBeenCalled();
 
     // Advance to recovery and completion
@@ -156,7 +154,6 @@ describe('FireDragonPresenter Unit Tests', () => {
     expect(phases).toContain('recovering');
     expect(completed).toBe(true);
 
-    playSoundSpy.mockRestore();
   });
 
   it('keeps late effects in logical space and expands impact around the defender', () => {

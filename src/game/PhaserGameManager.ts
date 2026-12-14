@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, GameStatus, PieceColor, PieceType } from '../chess/chessTypes';
-import { AttackDirector } from './animation/AttackDirector';
+import { AttackDirector, type AttackCompletionCallback } from './animation/AttackDirector';
 import { BoardScene } from './scenes/BoardScene';
 import { AttackScene } from './scenes/AttackScene';
 import { AudioController } from './audio/AudioController';
@@ -21,7 +21,7 @@ export class PhaserGameManager {
   private onReadyCallback: (() => void) | null = null;
   private isReady = false;
   private destroyed = false;
-  private pendingAttack: (() => void) | null = null;
+  private pendingAttack: AttackCompletionCallback | null = null;
   private readonly handleReady = () => this.setupScenes();
   private readonly refreshInputBounds = () => {
     if (!this.destroyed) this.game?.scale.updateBounds();
@@ -90,6 +90,7 @@ export class PhaserGameManager {
       if (this.boardScene) {
         const legalTargets = square ? this.controller.getLegalMoves(square).map((m) => m.to) : [];
         this.boardScene.updateSelection(square, legalTargets);
+        if (legalTargets.length) AudioController.getInstance().playBoardCue('select');
       }
     });
 
@@ -145,7 +146,6 @@ export class PhaserGameManager {
       const row = 8 - parseInt(request.to.charAt(1), 10);
       const pieceAtDest = board[row]?.[col];
       if (pieceAtDest && pieceAtDest.color === this.controller.getTurn()) {
-        AudioController.getInstance().playSound('ui_select');
         if (this.boardScene) {
           this.boardScene.getInputController().handleSquareSelect(request.to);
         }
@@ -153,7 +153,6 @@ export class PhaserGameManager {
       }
 
       // Illegal move rejected
-      AudioController.getInstance().playSound('ui_select');
       if (this.boardScene) {
         this.boardScene.getInputController().clearSelection();
       }
@@ -174,7 +173,6 @@ export class PhaserGameManager {
     const prepared = this.controller.prepareMove(request);
     if (!prepared) {
       // Illegal move rejected
-      AudioController.getInstance().playSound('ui_select');
       if (this.boardScene) {
         this.boardScene.getInputController().clearSelection();
       }
@@ -191,7 +189,7 @@ export class PhaserGameManager {
     if (prepared.captured) {
       const director = AttackDirector.getInstance();
       const defenderSquare = prepared.flags.includes('e') ? `${prepared.to[0]}${prepared.from[1]}` : prepared.to;
-      const complete = () => {
+      const complete = (reachedImpact: boolean) => {
         if (this.destroyed || this.pendingAttack !== complete) return;
         this.pendingAttack = null;
         // Authoritative commit exactly once after attack scene completes or skips
@@ -199,7 +197,7 @@ export class PhaserGameManager {
         if (this.boardScene) {
           this.boardScene.getInputController().setLocked(false);
         }
-        this.controller.commitMove(request);
+        this.commitWithAudio(request, true, reachedImpact);
       };
       this.pendingAttack = complete;
       const started = director.startAttack(prepared, complete, () => {
@@ -227,8 +225,18 @@ export class PhaserGameManager {
       if (this.boardScene) {
         this.boardScene.getInputController().setLocked(false);
       }
-      this.controller.commitMove(request);
+      this.commitWithAudio(request, false);
     }
+  }
+
+  private commitWithAudio(request: ChessMoveRequest, capture: boolean, reachedImpact = false): void {
+    if (!this.controller.commitMove(request)) return;
+    const audio = AudioController.getInstance();
+    const status = this.controller.getStatus();
+    if (status.status === 'checkmate') audio.playResult('mate');
+    else if (status.inCheck && !status.isGameOver) audio.playResult('check');
+    else if (!capture) audio.playBoardCue('move');
+    else if (!reachedImpact) audio.playSound('capture');
   }
 
   public onPromotionRequired(callback: (request: ChessMoveRequest, turn: PieceColor) => void): () => void {

@@ -72,4 +72,4 @@ For application changes, run from the repository root and report current results
 2. **Replacing Temporary Art**:
    - The vertical slice uses procedural Phaser vector graphics. When replacing with illustrated sprite sheets or textures, add loading to the relevant Phaser scene’s `preload()` and reference texture keys in presenters (`PhaserGameManager` currently defines no `preload()` method).
 3. **Audio Handling**:
-   - All sound calls must go through `AudioController.getInstance().playSound()`, which uses HTML Audio and tolerates missing files or autoplay rejection. No sound pack is shipped; audible output still needs asset and hardware acceptance.
+   - All one-shot playback routes through `AudioController.getInstance().playSound()`, which uses Web Audio and tolerates missing files or autoplay rejection. Keep capture voices scoped to the active attack and document new assets in `public/assets/audio/PROVENANCE.md`. Physical-device listening is part of audio acceptance.

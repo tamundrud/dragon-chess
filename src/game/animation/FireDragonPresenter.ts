@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
-import { AttackContext, AttackDefinition, AttackLifecycleState, AttackPresenter } from './attackTypes';
-import { AudioController } from '../audio/AudioController';
+import { AttackContext, AttackDefinition, AttackLifecycleState, AttackPlaybackSettings, AttackPresenter } from './attackTypes';
 import { CharacterRegistry } from '../characters/CharacterRegistry';
 import { ATTACK_ART_WIDTH, ATTACK_ART_HEIGHT } from './attackLayout';
 
@@ -33,7 +32,7 @@ export class FireDragonPresenter implements AttackPresenter {
   public playAttack(
     context: AttackContext,
     definition: AttackDefinition,
-    settings: { durationScale: number; reducedMotion: boolean },
+    settings: AttackPlaybackSettings,
     onPhaseChange: (phase: AttackLifecycleState) => void,
     onComplete: () => void
   ): void {
@@ -166,7 +165,7 @@ export class FireDragonPresenter implements AttackPresenter {
     // --- PHASE 1: PREPARING (0ms to prepMs) ---
     onPhaseChange('preparing');
     this.statusText.setText(`⚡ PREPARING: ${definition.displayName.toUpperCase()} (INHALE)`);
-    AudioController.getInstance().playSound('dragon_inhale');
+    settings.audioBeat?.('prepare');
 
     if (!settings.reducedMotion) {
       // Beat 1: Brace / crouch
@@ -250,8 +249,6 @@ export class FireDragonPresenter implements AttackPresenter {
     const attackTimer = this.scene.time.delayedCall(prepMs, () => {
       onPhaseChange('attacking');
       this.statusText.setText(`🔥 IGNITION & DIRECTED FLAME STREAM!`);
-      AudioController.getInstance().playSound('fire_ignite');
-      AudioController.getInstance().playSound('fire_stream');
 
       if (!settings.reducedMotion) {
         // Beat 5: Head recoil as fire launches
@@ -310,12 +307,6 @@ export class FireDragonPresenter implements AttackPresenter {
       });
       this.activeTweens.push(tFlame);
 
-      // Rumble audio hook during travel
-      const rumbleTimer = this.scene.time.delayedCall(Math.floor(strikeMs * 0.4), () => {
-        AudioController.getInstance().playSound('dragon_rumble');
-      });
-      this.activeTimers.push(rumbleTimer);
-
       // Spawn travelling ember and smoke particles
       if (!settings.reducedMotion) {
         const intervalMs = Math.max(50, Math.floor(strikeMs / 8));
@@ -358,7 +349,7 @@ export class FireDragonPresenter implements AttackPresenter {
     const impactTimer = this.scene.time.delayedCall(prepMs + strikeMs, () => {
       onPhaseChange('impact');
       this.statusText.setText(`💥 IMPACT & DEFENDER SILHOUETTE!`);
-      AudioController.getInstance().playSound('fire_impact');
+      settings.audioBeat?.('breathEnd');
 
       if (definition.screenShake && !settings.reducedMotion) {
         this.scene.cameras.main.shake(280, 0.025);

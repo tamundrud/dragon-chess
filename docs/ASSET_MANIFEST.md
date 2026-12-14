@@ -2,7 +2,7 @@
 
 ## Planned asset directory structure
 
-This is the intended production layout, not a directory tree shipped by the current build. The Fireworm prototype ships original generated PNG artwork under `public/art/fireworm/`; the four provisional knight pose sheets and Hooligan defender ship under `public/art/knights/`; Bishop and Batch 4 pose packs are also shipped as documented below; remaining art is procedural or temporary. Audio files are not shipped.
+This is the intended asset layout. Current assets also ship under the paths listed below. The Fireworm prototype ships original generated PNG artwork under `public/art/fireworm/`; the four provisional knight pose sheets and Hooligan defender ship under `public/art/knights/`; Bishop and Batch 4 pose packs are also shipped as documented below; remaining art is procedural or temporary. Original gameplay and optional background sounds are shipped under `public/assets/audio/`.
 ```text
 public/assets/
   board/
@@ -39,19 +39,14 @@ public/assets/
   - `flame_stream`: Layered orange cone and yellow core beam.
   - `ember_particles`: Gold and orange floating squares.
   - `soot_cloud`: Fluffy overlapping grey circles.
-- **Sound requests** (played through HTML Audio by `AudioController` when optional files are available):
-  - `dragon_inhale`: Anticipation breathing sound.
-  - `fire_ignite`: Initial flame ignition.
-  - `fire_stream`: Directed flame travel roar.
-  - `fire_impact`: Collision blast sound.
-  - `dragon_rumble`: Low-frequency rumble during flame travel.
+- **Audio**: The current presenter emits preparation and flame cutoff beats. The audio controller matches the launch and contact already reported by the presenter.
 
 ## Fireworm capture prototype (2026-10-26)
 
 - `public/art/fireworm/rig.png`: original generated transparent cutout atlas; retained original rig source, painted flame and temporary raider defender. The refinement uses complete character poses instead of its independent anatomical cutouts.
 - `public/art/fireworm/cove.png`: original generated painted coastal stage.
 - [Production method, creative prompts and limitations](../public/art/fireworm/PROVENANCE.md). Fireworm prototype choreography is [owner-approved](FIREWORM_BENCHMARK.md); this does not approve every portrait or full-game release.
-- `firewormAssets.ts` preloads images and defines measured texture-frame bounds. `FirewormPresenter` owns its timers/tweens/objects; effects use modest coloured spark trajectories with trails and translucent smoke. No Fireworm sound cue or audio file ships.
+- `firewormAssets.ts` preloads images and defines measured texture-frame bounds. `FirewormPresenter` owns its timers/tweens/objects; effects use modest coloured spark trajectories with trails and translucent smoke.
 
 ### Foreground refinement additions
 
@@ -95,3 +90,7 @@ characters, pieces, labels or controls.
 The shell selects one crop per screen and has solid and gradient fallbacks.
 These are decorative backgrounds and are independent of the board atlas and
 capture textures.
+
+## Audio sound pack
+
+Sound effects, status cues and opt-in background layers use original synthesis. See [source notes and cue provenance](../public/assets/audio/PROVENANCE.md). Board cues warm after browser audio activation. Battle cues decode on demand, and the optional loops load only when enabled.

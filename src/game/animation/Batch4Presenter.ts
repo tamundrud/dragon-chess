@@ -61,7 +61,7 @@ export class Batch4Presenter implements AttackPresenter {
     if(human){
       at(800,()=>{say('attacking','Stoick charges!');tween({targets:actor,x:400,duration:450,ease:'Cubic.easeIn'});});
       at(1250,()=>{pose(1);tween({targets:actor,angle:-12,duration:200,ease:'Sine.easeOut'});});
-      at(1450,()=>{pose(2);const spin={t:0};actor.setAngle(0);
+      at(1450,()=>{settings.audioBeat?.('release');pose(2);const spin={t:0};actor.setAngle(0);
         tween({targets:spin,t:1,duration:1000,ease:'Linear',onUpdate:()=>{
           const t=spin.t;const x=t<0.5?400-65*t/0.5:335+65*(t-0.5)/0.5;
           const y=t<0.5?350+40*t/0.5:390-20*(t-0.5)/0.5;
@@ -85,7 +85,7 @@ export class Batch4Presenter implements AttackPresenter {
       at(1530,()=>{say('impact','A fiery surprise!');soot.setVisible(true);
         if(id==='hookfang')createFirewormImpact(scene,rear,front,tween,size,-1);
         tween({targets:target,x:targetX+25,angle:12,duration:220,ease:'Back.easeOut'});});
-      at(1900,()=>stop?.());
+      at(1900,()=>{stop?.();settings.audioBeat?.('breathEnd');});
       at(2350,()=>{say('recovering','A dizzy opponent!');dazed.setVisible(true);pose(0);
         tween({targets:actor,x:245,angle:id==='common_or_garden'?8:-2,duration:300,yoyo:id==='common_or_garden'});});
     }

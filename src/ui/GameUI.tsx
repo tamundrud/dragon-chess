@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronsUp, Diamond, RotateCcw, Undo2 } from 'lucide-react';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, GameStatus, PieceColor } from '../chess/chessTypes';
 import { PhaserGameManager } from '../game/PhaserGameManager';
+import { AudioController } from '../game/audio/AudioController';
 import { AttackDirector } from '../game/animation/AttackDirector';
 import { CharacterRegistry } from '../game/characters/CharacterRegistry';
 import { resolveFirewormDefender } from '../game/animation/firewormDefender';
@@ -72,13 +73,20 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
   const handleUndo = () => {
     if (!isGameReady || isAttackActive || controller.isInputLocked()) return;
     setPromotionReq(null);
-    controller.undo();
+    if (controller.undo()) {
+      const audio = AudioController.getInstance();
+      audio.stopEffects();
+      audio.playSound('undo');
+    }
   };
 
   const handleRestart = () => {
     if (!isGameReady || isAttackActive || controller.isInputLocked()) return;
     setPromotionReq(null);
+    const audio = AudioController.getInstance();
+    audio.stopEffects();
     controller.reset();
+    audio.playSound('menu');
   };
 
   const factionName = (color: PieceColor) => color === 'w' ? 'Hairy Hooligans' : 'Meatheads';

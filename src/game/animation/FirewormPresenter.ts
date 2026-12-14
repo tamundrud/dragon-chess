@@ -86,7 +86,10 @@ export class FirewormPresenter implements AttackPresenter {
         tween({targets:actor, x:end.x, y:end.y, scaleX:1, scaleY:1, duration:500, ease:'Cubic.easeOut'});
       }
     }
-    at(520, () => tween({targets:dragon, scaleY:0.96, angle:-2, duration:280, ease:'Sine.easeInOut'}));
+    at(520, () => {
+      settings.audioBeat?.('prepare');
+      tween({targets:dragon, scaleY:0.96, angle:-2, duration:280, ease:'Sine.easeInOut'});
+    });
     let stopBreath: (() => void) | undefined;
     at(850, () => {
       say('attacking', 'Here comes the fire!'); pose(1);
@@ -99,7 +102,7 @@ export class FirewormPresenter implements AttackPresenter {
       targetArt?.setTint(0x7b8491); soot.setVisible(true);
       tween({targets:target, x:670, angle:12, duration:210, ease:'Back.easeOut'});
     });
-    at(1600, () => stopBreath?.());
+    at(1600, () => { stopBreath?.(); settings.audioBeat?.('breathEnd'); });
     at(1980, () => {
       say('recovering', 'A well-toasted opponent!'); pose(2);
       dazed.setVisible(true);

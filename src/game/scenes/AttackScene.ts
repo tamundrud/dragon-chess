@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { AttackContext, AttackDefinition, AttackLifecycleState, AttackPlaybackSettings, AttackPresenter } from '../animation/attackTypes';
 import { AttackDirector } from '../animation/AttackDirector';
 import { CharacterRegistry } from '../characters/CharacterRegistry';
-import { AudioController } from '../audio/AudioController';
 import { BoardScene } from './BoardScene';
 import { KnightPresenter } from '../animation/KnightPresenter';
 import { BishopPresenter } from '../animation/BishopPresenter';
@@ -351,11 +350,6 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     }).setOrigin(0.5);
     this.defenderContainer.add([defBg, defText]);
 
-    // Play initial audio
-    if (definition.soundCueIds && definition.soundCueIds[0]) {
-      AudioController.getInstance().playSound(definition.soundCueIds[0]);
-    }
-
     const prepMs = Math.max(100, Math.floor(definition.anticipationDuration * settings.durationScale));
     const strikeMs = Math.max(100, Math.floor(definition.strikeDuration * settings.durationScale));
     const impactMs = Math.max(150, Math.floor(definition.impactTime * settings.durationScale * 0.5));
@@ -386,9 +380,6 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     this.time.delayedCall(prepMs, () => {
       onPhaseChange('attacking');
       this.statusText.setText(`🔥 LAUNCHING STRIKE (MOVEMENT)!`);
-      if (definition.soundCueIds && definition.soundCueIds[1]) {
-        AudioController.getInstance().playSound(definition.soundCueIds[1]);
-      }
       if (!settings.reducedMotion) {
         this.tweens.add({
           targets: this.attackerContainer,
@@ -403,9 +394,6 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     this.time.delayedCall(prepMs + strikeMs, () => {
       onPhaseChange('impact');
       this.statusText.setText(`💥 DIRECT IMPACT!`);
-      if (definition.soundCueIds && definition.soundCueIds[2]) {
-        AudioController.getInstance().playSound(definition.soundCueIds[2]);
-      }
       if (definition.screenShake && !settings.reducedMotion) {
         this.cameras.main.shake(250, 0.02);
       }

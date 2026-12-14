@@ -7,8 +7,12 @@ export interface GameSettings {
   animationEnabled: boolean;
   animationMode: AnimationMode;
   reducedMotion: boolean;
-  mute: boolean;
-  volume: number; // 0.0 to 1.0
+  effectsMuted: boolean;
+  effectsVolume: number;
+  musicMuted: boolean;
+  musicVolume: number;
+  musicEnabled: boolean;
+  ambienceEnabled: boolean;
 }
 
 export type SettingsListener = (settings: GameSettings) => void;

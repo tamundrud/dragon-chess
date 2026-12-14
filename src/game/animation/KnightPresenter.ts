@@ -81,6 +81,7 @@ export class KnightPresenter implements AttackPresenter {
       say('attacking', messages[id]);
       pose(1);
       if (id === 'windwalker') {
+        at(220, () => settings.audioBeat?.('dive'));
         tween({targets:dragon, x:365, y:300, angle:8, scaleY:1, duration:220, ease:'Sine.easeOut'});
         tween({targets:dragon, x:405, y:430, angle:15, duration:250, delay:220, ease:'Sine.easeIn'});
       } else if (id === 'one_eye') {

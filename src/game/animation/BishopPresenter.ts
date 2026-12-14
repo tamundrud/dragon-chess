@@ -89,6 +89,7 @@ export class BishopPresenter implements AttackPresenter {
       if (id === 'hiccup') {
         tween({targets:dragon, x:285, angle:4, scaleY:1, duration:300});
         at(100, () => {
+          settings.audioBeat?.('release');
           pose(3);
           glider = scene.add.image(410, 255, 'bishop-hiccup-glider').setDisplaySize(105, 70);
           effects.add(glider); tween({targets:glider, x:620, y:365, angle:14, duration:380, ease:'Sine.easeInOut'});
@@ -115,7 +116,7 @@ export class BishopPresenter implements AttackPresenter {
       else bishopImpact(scene, effects, id, tween);
       tween({targets:target, x:targetX + 25, angle:12, duration:220, ease:'Back.easeOut'});
     });
-    at(1600, () => stopBreath?.());
+    at(1600, () => { stopBreath?.(); settings.audioBeat?.('breathEnd'); });
     at(1900, () => {
       say('recovering', 'A dizzy opponent!'); dazed.setVisible(true); pose(2);
       tween({targets:target, scaleY:0.9, duration:180});
