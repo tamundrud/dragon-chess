@@ -1,6 +1,20 @@
 # Test Plan
 
-Current recovery review: [post-PR #11 reassessment](reviews/recovery-post-pr11-reassessment.md). Execute [the manual acceptance checklist](reviews/recovery-manual-acceptance.md) to record actual device/product results; its original manual gates remain historical. [Fireworm owner approval](FIREWORM_BENCHMARK.md) closes only that prototype’s visual objections; it does not close broader device/UX gates.
+## Phase 8A — Release on hold
+
+Use the [qualification record](reviews/phase-8a-qualification.md) for the candidate baseline. Preserve the commit SHA and CI run link for each rerun.
+
+| Gate | Procedure | Pass condition |
+| --- | --- | --- |
+| Automated regression | Run npm test, typecheck, lint and build as described below. Inspect the checks job and each of the five browser jobs. | All jobs succeed on the reviewed revision. Investigate failures and flaky retries. |
+| Chess and capture integrity | Compare natural completion, Skip, rotation, Fast, Instant, reduced motion and disabled animation for the same legal capture. Undo and replay. | Position, turn and identity agree. One move commits, input returns and temporary effects stop. |
+| Illustrated board and scenes | Review board, knight, bishop, Fireworm, Batch 4–5 and pawn browser coverage and inspect screenshots at phone size. | Automated assertions pass. Record owner judgment on clarity and repetition separately. |
+| Audio | Review `e2e/audio.spec.js` for settings persistence, Skip, mate/Restart and late samples. Listen on hardware. | Audio never delays a move. Old cues stop, preferences persist and the player can distinguish cues comfortably. |
+| Physical and family acceptance | Complete the [phone checklist](reviews/phase-8a-physical-phone.md) on both platforms and document sustained play. | Record actual results, measurements, exceptions and owner decision. Emulation alone leaves this gate open. |
+
+Keep failed attempts and link evidence for follow-up. A green CI run or documentation merge cannot lift the hold.
+
+Historical context includes the [post-PR #11 reassessment](reviews/recovery-post-pr11-reassessment.md) and [recovery checklist](reviews/recovery-manual-acceptance.md).
 
 ## Required chess acceptance coverage
 
@@ -102,12 +116,12 @@ Automation and agent screenshot inspection do not close these gates:
 - Play on physical iOS Safari and Android Chrome, including browser bar expansion/collapse, safe areas/notches, rotation, and high-density screens.
 - Check thumb tap comfort, selection/deselection feedback, and vertical scrolling around the canvas on short landscape screens. The layout retains a 300px canvas minimum and allows vertical page scrolling.
 - Have the intended child user complete moves, Undo, Restart, settings, promotion selection/cancellation, capture Skip, and return to menu without assistance.
-- Judge normal/Fast/Instant/reduced-motion capture readability and comfort, especially Fire Dragon composition during rotation, plus audio unlock/mute behavior on hardware.
+- Judge normal/Fast/Instant/reduced-motion capture readability and comfort, especially illustrated scene composition during rotation, plus audio unlock/mute behavior on hardware.
 - Assess long check/checkmate status messages and promotion overlays on phones using real games. Chess-rule correctness remains covered by the unit suite; these are visual/interaction acceptance checks.
 
-Current integrated results, review coverage, risks and manual acceptance requirements live in [final recovery qualification](reviews/final-recovery-qualification.md). [The Phase 3 record](reviews/recovery-phase3.md) and [Phase 2 record](reviews/recovery-phase2.md) preserve earlier recovery evidence.
+Historical integrated results, review coverage, risks and manual acceptance requirements appear in [final recovery qualification](reviews/final-recovery-qualification.md). [The Phase 3 record](reviews/recovery-phase3.md) and [Phase 2 record](reviews/recovery-phase2.md) preserve earlier recovery evidence.
 
-No new gameplay coverage is claimed in Phase 3. Remaining automated acceptance gaps include exhaustive special-rule cases, stronger capturing-promotion assertions, phone promotion/status flows, and quantitative mobile frame-rate/memory measurements. These require separate scoped follow-up. No sound pack is shipped; hardware audio acceptance requires real assets. Rotation during an active capture fits both presenters and late effects through a shared logical artwork space. The resize regression checks rendered combatant pixels after rotation and back, along with natural completion, Skip, Undo, and recapture. It does not establish every effect boundary or animation aesthetics.
+No new gameplay coverage is claimed in Phase 3. Remaining automated acceptance gaps include exhaustive special-rule cases, stronger capturing-promotion assertions, phone promotion/status flows, and quantitative mobile frame-rate/memory measurements. These require separate scoped follow-up. PR #25 added the [sound pack](../public/assets/audio/PROVENANCE.md). Hardware listening remains pending. Rotation during an active capture fits both presenters and late effects through a shared logical artwork space. The resize regression checks rendered combatant pixels after rotation and back, along with natural completion, Skip, Undo, and recapture. It does not establish every effect boundary or animation aesthetics.
 
 Phase 3 verification additionally reproduced an intermittent `wordWrapWidth < a single character` page error during the phone-390 capture-resize case on both the task and unchanged recovery base. The page-error fixture correctly fails on it. See the Phase 3 record for exact historical counts; no assertion was weakened there. The follow-up [active-capture resize record](reviews/active-capture-resize.md) documents the fix and current regression evidence.
 
