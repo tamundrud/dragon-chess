@@ -16,6 +16,26 @@ Keep failed attempts and link evidence for follow-up. A green CI run or document
 
 Historical context includes the [post-PR #11 reassessment](reviews/recovery-post-pr11-reassessment.md) and [recovery checklist](reviews/recovery-manual-acceptance.md).
 
+## Phase 8B — Chess terminal-state correctness
+
+1. From the initial position repeat `Nf3 Nf6 Ng1 Ng8` twice. Confirm play remains active after the first cycle. At ply eight verify the draw banner and disabled Undo observed in Phase 8A.
+2. Attempt e2–e4 by touch and mouse. The known failure advances the turn. Require the terminal result, position, turn, move history and piece identities to remain unchanged, with no move or capture feedback. Check both controller and rendered board behavior.
+3. Exercise checkmate, stalemate, insufficient material and the fifty-move draw. Verify that a declared terminal result prevents further moves and controls reflect the game state. Restart and New Game must each restore a playable initial position.
+
+## Phase 8C — Mobile startup performance optimization
+
+- Use a production build and a fresh context per cold trial. Record SHA, browser, device profile, cache state, bandwidth, latency, CPU settings and trial count. Run local phone emulation, throttling and a slower network profile on both baseline and candidate. Keep warm runs separate.
+- Time New Game to the ready flag and to the first accepted legal input separately. Save the network waterfall, pre-ready artwork requests, encoded and transferred bytes, individual durations, medians and timeouts. Keep trials over 30 seconds visible. The [reported Phase 8A timings](reviews/phase-8a-qualification.md) provide context only because the original profiles are unavailable.
+- Compare matched runs against agreed startup budgets. Confirm the first move, first illustrated capture, Skip and Undo remain responsive and correct with cold assets. Record missing or late artwork and page errors.
+
+## Release requalification and physical device/family acceptance
+
+After 8B and 8C, run all gates above on one candidate SHA. Repeat a 100-ply emulated touch game, targeting the reported 15 captures. Save the move list, actual capture count and page-error log. Require correct turn and state throughout and zero uncaught errors. Treat a different move sequence as a new run.
+
+For any readiness timeout, preserve the initial trace, project, test name and timing. Rerun in isolation and in the full matrix. Report both outcomes and investigate recurring failures even when isolated attempts pass.
+
+Complete the [physical-phone checklist](reviews/phase-8a-physical-phone.md) on iPhone Safari and Android Chrome. Record family feedback, performance evidence and outstanding exceptions for the owner's release decision. Keep the hold until explicit approval.
+
 ## Required chess acceptance coverage
 
 The following is a target checklist, not a claim that every item has a strong automated assertion. Current tests are in `src/tests/chess_rules.test.ts`; they exercise representative pieces, kingside castling, en passant, quiet queen promotion, capturing knight promotion, check/mate/stalemate, insufficient material, Undo, and Restart. Test names do not establish exhaustive queenside castling, all promotion choices, repetition, or fifty-move coverage.

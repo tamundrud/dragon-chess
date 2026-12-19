@@ -4,9 +4,19 @@
 
 The candidate through PR #25 includes the illustrated battle scenes, board pieces, Viking environment and audio. The [qualification record](reviews/phase-8a-qualification.md) separates technical results from pending acceptance. Fireworm retains its [owner approval](FIREWORM_BENCHMARK.md) for that showcase alone.
 
-1. Review the [test plan](TEST_PLAN.md) and the CI results for the candidate.
-2. Record iPhone Safari and Android Chrome results on the [physical-phone checklist](reviews/phase-8a-physical-phone.md). Include child usability, sustained performance, visual comfort and listening feedback.
-3. Review failures and missing evidence with the owner. Scope any fixes separately after approval. Merging these documents leaves the release hold in place.
+The original investigation reported a 100-ply touch game with 15 captures and no uncaught page errors. Two readiness timeouts passed on isolated reruns. The [test plan](TEST_PLAN.md) carries both checks into requalification. The following phases remain open and require separate approval for implementation.
+
+## Phase 8B — Chess terminal-state correctness
+
+The board accepted moves after declaring a threefold draw and disabling Undo. Reproduce the failure, require consistent end-of-game behavior across board input and controls, and verify recovery through Restart and New Game.
+
+## Phase 8C — Mobile startup performance optimization
+
+New Game requested about 24 MB of artwork before play. Reported median startup rose from 1.25 seconds locally under phone emulation to 26.5 seconds under throttling. A slower trial exceeded 30 seconds. Reduce the cost of reaching a playable board and verify first-capture behavior on comparable network profiles.
+
+## Release requalification and physical device/family acceptance
+
+After both phases, requalify the same candidate across the full automated matrix, long touch play and cold starts. Complete the [physical-phone checklist](reviews/phase-8a-physical-phone.md) on iPhone Safari and Android Chrome, including child usability, sustained performance, visual comfort and listening feedback. Review exceptions with the owner. **Release remains on hold pending explicit owner approval.** Merging documentation does not lift the hold.
 
 ## Historical milestones
 
