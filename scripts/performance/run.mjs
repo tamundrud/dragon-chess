@@ -77,6 +77,7 @@ async function play(page, cdp, requests, name, id, errors) {
       const actual = await page.evaluate(n => window.sample.moves[n].fen, i);
       if (actual !== chess.fen()) throw Error('Wrong position after '+move);
     }
+    row.movesVerified = true;
     if (textures.length) await page.waitForFunction(() => window.sample.complete);
     await page.waitForFunction(() => performance.now() >= window.sample.ready+10000);
     row.heap = (await cdp.send('Runtime.getHeapUsage')).usedSize;

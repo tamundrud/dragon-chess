@@ -28,7 +28,7 @@ export function installProbe({ textures, plies }) {
       const time = now();
       if (previous) frames.push(time - previous);
       previous = time;
-      if (!scene.stageContainer.visible || m.both) return;
+      if (!scene.stageContainer.visible || (m.both && m.skip)) return;
       const list = scene.cameras.main.renderList;
       if (list.includes(scene.skipButtonText) && visible(scene.skipButtonText)) {
         m.visual ??= time;
@@ -36,7 +36,10 @@ export function installProbe({ textures, plies }) {
         if (button.input?.enabled && button.listenerCount('pointerdown') && scene.input.enabled &&
             button.input.hitArea.contains(button.width / 2, button.height / 2)) m.skip ??= time;
       }
-      const drawn = list.filter(o => o.type === 'Image' && visible(o)).map(o => o.texture.key);
+      if (m.both) return;
+      const drawn = list.filter(o => o.type === 'Image' &&
+        (textures.includes(o.texture.key) || !m.seen.includes(o.texture.key)) && visible(o))
+        .map(o => o.texture.key);
       for (const key of drawn) if (!m.seen.includes(key)) m.seen.push(key);
       if (drawn.includes(textures[0])) m.actor ??= time;
       if (textures.every(key => drawn.includes(key))) m.both = time;
