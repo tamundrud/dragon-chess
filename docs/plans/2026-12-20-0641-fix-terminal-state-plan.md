@@ -1,7 +1,7 @@
 ---
 title: Enforce terminal positions in Dragon Chess
 type: fix
-status: active
+status: completed
 date: 2026-12-20
 ---
 

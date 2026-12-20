@@ -19,8 +19,10 @@ Historical context includes the [post-PR #11 reassessment](reviews/recovery-post
 ## Phase 8B — Chess terminal-state correctness
 
 1. From the initial position repeat `Nf3 Nf6 Ng1 Ng8` twice. Confirm play remains active after the first cycle. At ply eight verify the draw banner and disabled Undo observed in Phase 8A.
-2. Attempt e2–e4 by touch and mouse. The known failure advances the turn. Require the terminal result, position, turn, move history and piece identities to remain unchanged, with no move or capture feedback. Check both controller and rendered board behavior.
+2. Attempt e2–e4 by touch and mouse. The Phase 8A failure advanced the turn. Require the terminal result, position, turn, move history and piece identities to remain unchanged, with no move or capture feedback. Check both controller and rendered board behavior.
 3. Exercise checkmate, stalemate, insufficient material and the fifty-move draw. Verify that a declared terminal result prevents further moves and controls reflect the game state. Restart and New Game must each restore a playable initial position.
+
+Run the [controller, manager and Playwright regressions](solutions/logic-errors/chess-terminal-state.md) on the same candidate. Confirm the fifty-move fixture rejects the otherwise legal rook capture without starting an attack. Inspect the draw screenshot in each browser report.
 
 ## Phase 8C — Mobile startup performance optimization
 
