@@ -4,11 +4,11 @@
 
 The candidate through PR #25 includes the illustrated battle scenes, board pieces, Viking environment and audio. The [qualification record](reviews/phase-8a-qualification.md) separates technical results from pending acceptance. Fireworm retains its [owner approval](FIREWORM_BENCHMARK.md) for that showcase alone.
 
-The original investigation reported a 100-ply touch game with 15 captures and no uncaught page errors. Two readiness timeouts passed on isolated reruns. The [test plan](TEST_PLAN.md) carries both checks into requalification. The following phases remain open and require separate approval for implementation.
+The original investigation reported a 100-ply touch game with 15 captures and no uncaught page errors. Two readiness timeouts passed on isolated reruns. The [test plan](TEST_PLAN.md) carries both checks into requalification. Phase 8C still requires separate approval.
 
 ## Phase 8B — Chess terminal-state correctness
 
-The board accepted moves after declaring a threefold draw and disabling Undo. Reproduce the failure, require consistent end-of-game behavior across board input and controls, and verify recovery through Restart and New Game.
+The [Phase 8B fix and regression record](solutions/logic-errors/chess-terminal-state.md) covers controller and board input after all five endings, including the threefold draw reported in Phase 8A. Restart and New Game have separate recovery tests. Release remains on hold.
 
 ## Phase 8C — Mobile startup performance optimization
 

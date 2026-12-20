@@ -5,6 +5,8 @@ import { InputController } from '../game/input/InputController';
 import { AttackDirector } from '../game/animation/AttackDirector';
 import { AttackPresenter } from '../game/animation/attackTypes';
 import { PhaserGameManager } from '../game/PhaserGameManager';
+import { endings } from './terminalPositions';
+import { AudioController } from '../game/audio/AudioController';
 import { SettingsStore } from '../settings/SettingsStore';
 
 // Mock only the Phaser host; use real manager, input, chess, and director.
@@ -91,6 +93,47 @@ describe('PhaserGameManager lifecycle', () => {
     director.abort();
     director.unregisterPresenter(presenter);
     vi.useRealTimers();
+  });
+
+  function expectSilentBoard(game: ReturnType<typeof mount>, from: string, to: string) {
+    const sound = vi.spyOn(AudioController.getInstance(), 'playSound');
+    const attack = vi.spyOn(director, 'startAttack');
+    game.board.updateSelection.mockClear();
+    game.board.updateBoardState.mockClear();
+    try {
+      game.move(from, to);
+      expect(game.input.isLocked()).toBe(true);
+      expect(game.board.updateSelection).not.toHaveBeenCalled();
+      expect(game.board.updateBoardState).not.toHaveBeenCalled();
+      expect(attack).not.toHaveBeenCalled();
+      expect(sound).not.toHaveBeenCalled();
+    } finally {
+      attack.mockRestore();
+      sound.mockRestore();
+    }
+  }
+
+  it('ignores selection and moves after repetition until Restart', () => {
+    const game = mount();
+    for (let cycle = 0; cycle < 2; cycle++) {
+      game.move('g1', 'f3');
+      game.move('g8', 'f6');
+      game.move('f3', 'g1');
+      game.move('f6', 'g8');
+    }
+    expect(game.controller.getStatus().status).toBe('threefold_repetition');
+    expectSilentBoard(game, 'e2', 'e4');
+    game.controller.reset();
+    game.move('e2', 'e4');
+    expect(game.controller.getTurn()).toBe('b');
+  });
+
+  it.each(endings)('blocks board feedback after %s', (status, fen, from, to, nextFrom, nextTo) => {
+    const game = mount(new ChessGameController(fen));
+    game.move(from, to);
+    if (director.getState() !== 'idle') complete();
+    expect(game.controller.getStatus().status).toBe(status);
+    expectSilentBoard(game, nextFrom, nextTo);
   });
 
   it.each([...('abcdefgh')])('shares the faction capture across both pawns on file %s', file => {

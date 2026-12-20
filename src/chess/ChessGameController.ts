@@ -53,6 +53,7 @@ export class ChessGameController {
   }
 
   public getLegalMoves(square?: string): ChessMoveResult[] {
+    if (this.chess.isGameOver()) return [];
     const options = square ? { square: square as Square, verbose: true } : { verbose: true };
     const moves = this.chess.moves(options) as Move[];
     return moves.map(this.formatMove);
@@ -77,6 +78,7 @@ export class ChessGameController {
    * Authoritative final state application. Applies the move exactly once.
    */
   public commitMove(request: ChessMoveRequest): ChessMoveResult | null {
+    if (this.chess.isGameOver()) return null;
     if (this.inputLocked) {
       console.warn('Cannot commit move while input is locked.');
       return null;
