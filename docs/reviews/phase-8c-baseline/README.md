@@ -13,8 +13,10 @@ npm ci --include=dev
 npm run build
 out=test-results/phase8c-$(date +%s)
 node scripts/performance/run.mjs "$out"
-node scripts/performance/audit.mjs "$out" > "$out/audited.jsonl"
-node scripts/performance/report.mjs "$out" docs/reviews/phase-8c-baseline > "$out/comparison.json"
+mkdir "$out/audited"
+cp "$out/config.json" "$out/audited/"
+node scripts/performance/audit.mjs "$out" > "$out/audited/attempts.jsonl" &&
+  node scripts/performance/report.mjs "$out/audited" docs/reviews/phase-8c-baseline > "$out/comparison.json"
 node scripts/performance/report.mjs docs/reviews/phase-8c-baseline
 ~~~
 

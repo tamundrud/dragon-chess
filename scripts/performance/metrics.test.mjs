@@ -33,3 +33,9 @@ test('a finished move cannot stand in for missing illustrated combatants', () =>
   assert.equal(row.complete,50);
   assert.equal(row.p95Gap,9);
 });
+
+test('a readiness timeout does not report a free startup', () => {
+  const row = metrics({start:1,origin:100,until:200,moves:[],phases:{},frames:[],
+    resources:[['/already.webp',2,10,500,800]]},[]);
+  for (const key of ['readyNet','resourceTransfer','resourceArt','encodedArt']) assert.equal(row[key],null);
+});

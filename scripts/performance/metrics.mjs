@@ -52,6 +52,7 @@ export function networkAt(requests, start, cutoff) {
 export function metrics(m, requests) {
   const elapsed = (end, start) => end != null && start != null ? Math.round(end - start) : null;
   const at = time => networkAt(requests, m.origin + m.start, time == null ? null : m.origin + time);
+  const measured = Number.isFinite(m.start) && Number.isFinite(m.ready);
   const resources = m.resources.filter(r => r[1] >= m.start && r[1] <= m.ready);
   const images = resources.filter(r => /\.(png|webp)$/.test(r[0]));
   const gaps = m.frames.slice().sort((a,b) => a-b);
@@ -66,8 +67,8 @@ export function metrics(m, requests) {
     maxGap: elapsed(gaps.at(-1), 0), initial: m.initial, final: m.final,
     readyNet: at(m.ready), tenNet: m.ready && m.until >= m.ready + 10000 ? at(m.ready + 10000) : null,
     captureNet: at(m.complete),
-    resourceTransfer: resources.reduce((sum,r) => sum + r[4], 0),
-    resourceArt: images.reduce((sum,r) => sum + r[4], 0),
-    encodedArt: images.reduce((sum,r) => sum + r[3], 0),
+    resourceTransfer: measured ? resources.reduce((sum,r) => sum + r[4], 0) : null,
+    resourceArt: measured ? images.reduce((sum,r) => sum + r[4], 0) : null,
+    encodedArt: measured ? images.reduce((sum,r) => sum + r[3], 0) : null,
   };
 }
