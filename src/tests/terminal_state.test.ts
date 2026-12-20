@@ -1,14 +1,14 @@
-import { endings } from './terminalPositions';
+import { SQUARES } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
 import { ChessGameController } from '../chess/ChessGameController';
+import { endings } from './terminalPositions';
 
 function snapshot(game: ChessGameController) {
   return {
     status: game.getStatus(),
     board: game.getBoard(),
     last: game.getLastMove(),
-    identities: [...'abcdefgh'].flatMap(file =>
-      [...'12345678'].map(rank => game.getCharacterId(file + rank))),
+    identities: SQUARES.map(square => game.getCharacterId(square)),
   };
 }
 

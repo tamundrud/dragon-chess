@@ -70,11 +70,11 @@ export class PhaserGameManager {
       this.attackScene.events.once(Phaser.Scenes.Events.CREATE, this.handleReady);
       return;
     }
-    this.boardScene.getInputController().setLocked(false);
 
     // Connect ChessGameController to BoardScene
     this.unsubscribeChess = this.controller.subscribe((status: GameStatus, board, lastMove) => {
       if (this.boardScene) {
+        this.boardScene.getInputController().setLocked(status.isGameOver);
         const legalMoves = this.boardScene.getInputController().getSelectedSquare()
           ? this.controller.getLegalMoves(this.boardScene.getInputController().getSelectedSquare()!).map((m) => m.to)
           : [];
