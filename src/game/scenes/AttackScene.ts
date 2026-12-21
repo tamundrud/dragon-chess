@@ -8,13 +8,12 @@ import { BishopPresenter } from '../animation/BishopPresenter';
 import { Batch4Presenter } from '../animation/Batch4Presenter';
 import { Batch5Presenter } from '../animation/Batch5Presenter';
 import { PawnPresenter } from '../animation/PawnPresenter';
-import { loadPawnAtlas, pawnAttacker, pawnDefender, pawnFacesLeft, pawnRookDefender, PAWN_DEFENDER_LOAD_MS } from '../animation/pawnAssets';
-import { BATCH5, loadBatch5, type Batch5Id } from '../animation/batch5Assets';
-import { BATCH4, loadBatch4, type Batch4Id } from '../animation/batch4Assets';
-import { BISHOPS, loadBishop, type BishopId } from '../animation/bishopAssets';
-import { KNIGHTS, preloadKnights, frameKnights } from '../animation/knightAssets';
+import { pawnFacesLeft } from '../animation/pawnAssets';
+import { preloadKnights } from '../animation/knightAssets';
+import { BattleAssetCoordinator } from '../animation/BattleAssetCoordinator';
+import { illustratedAttacker, resolveCaptureAssets } from '../animation/captureAssets';
 import { FirewormPresenter } from '../animation/FirewormPresenter';
-import { preloadFireworm, frameFireworm } from '../animation/firewormAssets';
+import { preloadFireworm } from '../animation/firewormAssets';
 import { FireDragonPresenter } from '../animation/FireDragonPresenter';
 import { ATTACK_ART_WIDTH, ATTACK_ART_HEIGHT, fitAttackArtwork } from '../animation/attackLayout';
 
@@ -36,11 +35,13 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   private batch4Presenter!: Batch4Presenter;
   private batch5Presenter!: Batch5Presenter;
   private pawnPresenter!: PawnPresenter;
-  private cancelPawnLoads: (() => void)[] = [];
-  private cancelBatch5Load: (() => void) | null = null;
-  private cancelBatch5DefenderLoad: (() => void) | null = null;
-  private cancelBatch4Load: (() => void) | null = null;
-  private cancelBishopLoad: (() => void) | null = null;
+  private assets?: BattleAssetCoordinator;
+  private cancelCapture?: () => void;
+
+  private get battleAssets(): BattleAssetCoordinator {
+    return this.assets ??= new BattleAssetCoordinator(this);
+  }
+
   private fireDragonPresenter!: FireDragonPresenter;
   private cleanedUp = true;
   private firewormBoard = false;
@@ -64,7 +65,7 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   }
 
   create(): void {
-    frameFireworm(this); frameKnights(this);
+    this.battleAssets.prepareEager();
     this.cleanedUp = false;
     this.overlayGraphics = this.add.graphics();
     this.stageContainer = this.add.container(0, 0);
@@ -179,12 +180,10 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     this.cleanUpAttackPresentation();
     this.onCompleteCallback = onComplete;
     this.stageContainer.setVisible(true);
-    const bishopActive = BISHOPS.some(id => id === context.attackerCharacterId);
-    const batch4Active = BATCH4.some(id => id === context.attackerCharacterId);
-    const batch5Active = BATCH5.some(id => id === context.attackerCharacterId);
-    const pawn = pawnAttacker(context);
+    const actor = illustratedAttacker(context);
+    const { pawn, bishop: bishopActive, batch4: batch4Active, batch5: batch5Active } = actor;
     this.pawnAttacksLeft = !!pawn && settings.presentation !== 'arena' && pawnFacesLeft(context);
-    const illustratedActive = this.illustratedActive = !!pawn || KNIGHTS.some(id => id === context.attackerCharacterId) || bishopActive || batch4Active || batch5Active;
+    const illustratedActive = this.illustratedActive = !!(pawn || actor.knight || bishopActive || batch4Active || batch5Active);
     this.firewormActive = definition.id === 'fireworm_fireworks' || illustratedActive;
     this.firewormBoard = this.firewormActive && settings.presentation !== 'arena';
     this.layoutStage(this.scale.width, this.scale.height);
@@ -213,66 +212,16 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
         this.cleanUpAttackPresentation();
         callback?.();
       });
-      const bishopDefender = context.defenderPieceType === 'b' && BISHOPS.some(id => id === context.defenderCharacterId)
-        ? context.defenderCharacterId as BishopId : undefined;
-      const defenderCharacter = CharacterRegistry.getInstance().getById(context.defenderCharacterId);
-      const batch5Defender = BATCH5.some(id => id === context.defenderCharacterId)
-        && defenderCharacter?.pieceType === context.defenderPieceType
-        && defenderCharacter.faction === (context.defenderColor === 'w' ? 'light' : 'dark')
-        ? context.defenderCharacterId as Batch5Id : undefined;
-      if (pawn || batch4Active || batch5Active || bishopActive || bishopDefender || batch5Defender) {
+      const assets = resolveCaptureAssets(context, settings, actor);
+      if (assets.images.length) {
         this.statusText.setText('Getting ready…');
         this.attackerText.setText(CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName.toUpperCase() ?? 'ATTACKER');
         this.defenderText.setText('');
-        const defendingPawn = pawn ? pawnDefender(context) : undefined;
-        const defendingRook = pawn ? pawnRookDefender(context) : undefined;
-        const defenderLoadBudget = pawn ? PAWN_DEFENDER_LOAD_MS : undefined;
-        let attackerReady = !(pawn || batch4Active || batch5Active || bishopActive);
-        let pawnDefenderReady = !defendingPawn && !defendingRook;
-        let bishopReady = !(bishopActive || bishopDefender);
-        let batch5DefenderReady = !batch5Defender;
-        let started = false;
-        const startWhenReady = () => {
-          if (!started && attackerReady && pawnDefenderReady && bishopReady && batch5DefenderReady) { started = true; start(); }
-        };
-        if (bishopActive || bishopDefender) {
-          this.cancelBishopLoad = loadBishop(this, bishopActive ? context.attackerCharacterId as BishopId : null, available => {
-            this.cancelBishopLoad = null;
-            if (bishopActive && !available) { this.skip(); return; }
-            bishopReady = true;
-            if (bishopActive) attackerReady = true;
-            startWhenReady();
-          }, bishopDefender, defenderLoadBudget);
-        }
-        if (batch5Defender) {
-          this.cancelBatch5DefenderLoad = loadBatch5(this, batch5Defender, () => {
-            this.cancelBatch5DefenderLoad = null;
-            batch5DefenderReady = true;
-            startWhenReady();
-          }, true, defenderLoadBudget);
-        }
-        const loaded = (available: boolean) => {
-          this.cancelBatch4Load = null; this.cancelBatch5Load = null;
-          if (!available) { this.skip(); return; }
-          attackerReady = true;
-          startWhenReady();
-        };
-        const pawnDefenderLoaded = () => {
-          pawnDefenderReady = true;
-          startWhenReady();
-        };
-        if (defendingPawn) {
-          this.cancelPawnLoads.push(loadPawnAtlas(this, defendingPawn, pawnDefenderLoaded, defenderLoadBudget));
-        } else if (defendingRook) {
-          this.cancelPawnLoads.push(loadBatch4(this, defendingRook, pawnDefenderLoaded, {
-            readyOnly: true, timeoutMs: defenderLoadBudget,
-          }));
-        }
-        if (pawn) this.cancelPawnLoads.push(loadPawnAtlas(this, pawn, loaded));
-        else if (batch5Active) this.cancelBatch5Load = loadBatch5(this, context.attackerCharacterId as Batch5Id, loaded);
-        else if (batch4Active) this.cancelBatch4Load = loadBatch4(this, context.attackerCharacterId as Batch4Id, loaded);
-        else startWhenReady();
-      } else start();
+      }
+      this.cancelCapture = this.battleAssets.ensureReady(assets, available => {
+        if (available) start();
+        else this.skip();
+      });
       return;
     }
 
@@ -477,16 +426,9 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   }
 
   private cleanUpAttackPresentation(): void {
-    this.cancelPawnLoads.splice(0).forEach(cancel => cancel());
+    this.cancelCapture?.();
+    this.cancelCapture = undefined;
     this.pawnPresenter?.cleanup();
-    this.cancelBishopLoad?.();
-    this.cancelBishopLoad = null;
-    this.cancelBatch4Load?.();
-    this.cancelBatch4Load = null;
-    this.cancelBatch5Load?.();
-    this.cancelBatch5Load = null;
-    this.cancelBatch5DefenderLoad?.();
-    this.cancelBatch5DefenderLoad = null;
     this.firewormPresenter?.cleanup();
     this.knightPresenter?.cleanup();
     this.bishopPresenter?.cleanup();
@@ -582,6 +524,8 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
 
   private handleSceneCleanup(): void {
     if (this.cleanedUp) return;
+    this.assets?.destroy();
+    this.assets = undefined;
     AttackDirector.getInstance().unregisterPresenter(this);
     this.cleanup();
     this.cleanedUp = true;

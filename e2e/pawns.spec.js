@@ -70,6 +70,10 @@ for (const path of ['skip', 'fail', 'abort']) {
     const capture = pawnCaptures[0];
     await playPawnCapture(page, capture);
     await expect.poll(() => held.length).toBe(2);
+    await expect(page.locator('#game-ui')).toHaveAttribute('data-attack-state', 'preparing');
+    await expect(page.locator('#undo-btn')).toBeDisabled();
+    await expect(page.locator('#restart-btn')).toBeDisabled();
+    await expectTurn(page, 'white');
     const required = held.find(route => route.request().url().endsWith('/hooligan.webp'));
     if (path === 'skip') await page.keyboard.press('Escape');
     if (path === 'fail') await required.abort();
@@ -94,6 +98,14 @@ for (const path of ['skip', 'fail', 'abort']) {
     await expectTurn(page, path === 'abort' ? 'white' : 'black');
     if (path !== 'abort') {
       await activate(page.getByRole('button', { name: 'Undo', exact: true }));
+      await expectTurn(page, 'white');
+    }
+    if (path === 'skip') {
+      await activate(page.locator('#restart-btn'));
+      await expectTurn(page, 'white');
+      await playPawnCapture(page, { squares: capture.squares.slice(0, 2) });
+      await expectTurn(page, 'black');
+      await playPawnCapture(page, { squares: capture.squares.slice(2, 4) });
       await expectTurn(page, 'white');
     }
     await playPawnCapture(page, path === 'abort' ? capture : { squares: capture.squares.slice(-2) });
