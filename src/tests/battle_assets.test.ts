@@ -2,8 +2,9 @@ import type Phaser from 'phaser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BattleAssetCoordinator } from '../game/animation/BattleAssetCoordinator';
 import { resolveCaptureAssets } from '../game/animation/captureAssets';
-import { frameKnight, preloadKnights } from '../game/animation/knightAssets';
-import { frameFireworm, preloadFireworm } from '../game/animation/firewormAssets';
+import { frameKnight } from '../game/animation/knightAssets';
+import { AttackScene } from '../game/scenes/AttackScene';
+import { frameFireworm } from '../game/animation/firewormAssets';
 import { pawnAtlas } from '../game/animation/pawnAssets';
 import type { AttackContext } from '../game/animation/attackTypes';
 
@@ -228,10 +229,15 @@ describe('scene battle requests', () => {
 
 describe('eager preparation', () => {
   it('keeps all twelve unique images in the original startup order', () => {
-    const image = vi.fn();
-    const scene = { load: { image } } as unknown as Phaser.Scene;
-    preloadFireworm(scene);
-    preloadKnights(scene);
+    const list = new Map<string, string>();
+    const image = vi.fn((key: string, url: string) => list.set(key, url));
+    const load = { image, list, maxParallelDownloads: 4 };
+    const scene = new AttackScene();
+    Object.assign(scene, { load });
+    expect(scene.isPresentationReady()).toBe(false);
+    scene.preload();
+    expect(scene.isPresentationReady()).toBe(false);
+    expect(load.maxParallelDownloads).toBeGreaterThanOrEqual(list.size);
     expect(image.mock.calls.map(([key]) => key)).toEqual([
       'fireworm-sheet', 'fireworm-cove', 'fireworm-ready', 'fireworm-breath', 'fireworm-proud', 'flamehuffer',
       'knight-piffle-release', 'knight-hooligan', 'knight-windwalker', 'knight-one_eye',

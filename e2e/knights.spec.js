@@ -48,3 +48,32 @@ test('a knight captures an illustrated opposing knight', async ({page}, info) =>
   await page.clock.runFor(4000); await expect(ui).toHaveAttribute('data-attack-state','idle'); await expectTurn(page,'black');
   await activate(page.getByRole('button',{name:'Undo',exact:true})); await expectTurn(page,'white');
 });
+
+test('a failed One Eye sheet skips only its capture and leaves Windwalker playable', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/art/knights/one_eye.png', route => {
+    requests++;
+    return route.abort();
+  });
+  await openGame(page, { pausedClock: true });
+  const bootRequests = requests;
+  expect(bootRequests).toBeGreaterThan(0);
+  const ui = page.locator('#game-ui');
+  const play = async squares => {
+    for (const square of squares) {
+      await tapSquare(page, square);
+      await page.clock.runFor(32);
+    }
+  };
+  await play(['g1', 'f3', 'e7', 'e5', 'f3', 'e5']);
+  await expect(ui).toHaveAttribute('data-attack-state', 'idle');
+  await expectTurn(page, 'black');
+  await activate(page.locator('#undo-btn'));
+  await expectTurn(page, 'white');
+  await play(['b1', 'c3', 'd7', 'd5', 'c3', 'd5']);
+  await expect(ui).toHaveAttribute('data-attack-state', 'preparing');
+  await page.keyboard.press('Escape');
+  await expect(ui).toHaveAttribute('data-attack-state', 'idle');
+  await expectTurn(page, 'black');
+  expect(requests).toBe(bootRequests);
+});

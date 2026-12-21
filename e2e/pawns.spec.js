@@ -78,8 +78,8 @@ for (const path of ['skip', 'fail', 'abort']) {
     if (path === 'skip') await page.keyboard.press('Escape');
     if (path === 'fail') await required.abort();
     if (path === 'abort') await activate(page.getByRole('button', { name: 'Back to menu' }));
-    if (path === 'fail') {
-      // Require the error handler to release input before the atlas deadline.
+    if (path === 'fail' || path === 'skip') {
+      // Prove immediate completion before releasing the routes or advancing the atlas deadline.
       await expect(page.locator('#game-ui')).toHaveAttribute('data-attack-state', 'idle');
       await expectTurn(page, 'black');
     }

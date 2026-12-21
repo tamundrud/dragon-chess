@@ -2,7 +2,7 @@ import type { AttackContext, AttackPlaybackSettings } from './attackTypes';
 import { BATCH4, batch4Images } from './batch4Assets';
 import { BATCH5, batch5Images } from './batch5Assets';
 import { BISHOPS, bishopImages } from './bishopAssets';
-import { KNIGHTS } from './knightAssets';
+import { KNIGHTS, knightPoses } from './knightAssets';
 import { pawnAtlas, pawnAttacker, pawnDefender, pawnRookDefender, PAWN_DEFENDER_LOAD_MS } from './pawnAssets';
 import { resolveFirewormDefender } from './firewormDefender';
 import type { BattleImage } from './battleImages';
@@ -49,9 +49,7 @@ export function resolveCaptureAssets(context: AttackContext, settings: Pick<Atta
   else if (batch5) images.push(...batch5Images(batch5));
   else if (batch4) images.push(...batch4Images(batch4));
   else if (knight) {
-    eager.push(`knight-${knight}`);
-    if (knight === 'poisonous_piffleworm') eager.push('knight-piffle-release');
-    if (knight === 'one_eye' || knight === 'windwalker') eager.push(`knight-${knight}-1`, `knight-${knight}-2`);
+    eager.push(...new Set(knightPoses(knight).map(pose => pose.key)));
   } else if (attacker === 'fireworm') {
     eager.push('fireworm-ready', 'fireworm-breath', 'fireworm-proud');
   }

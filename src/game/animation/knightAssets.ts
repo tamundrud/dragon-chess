@@ -21,6 +21,15 @@ const cuts = {
   windwalker: [770, 1535, 1540, 550, 725],
 } as const;
 
+export function knightPoses(id: KnightId) {
+  const key = `knight-${id}`;
+  return frames[id].map((_, index) => {
+    if (id === 'poisonous_piffleworm' && index === 1) return { key: 'knight-piffle-release' };
+    if (index > 0 && id in cuts) return { key: `${key}-${index}` };
+    return { key, frame: String(index) };
+  });
+}
+
 export function frameKnight(scene: Phaser.Scene, id: KnightId): boolean {
   const key = `knight-${id}`;
   if (!scene.textures.exists(key)) return false;
@@ -30,8 +39,9 @@ export function frameKnight(scene: Phaser.Scene, id: KnightId): boolean {
   // Separate the overlapping silhouettes above and below the measured split.
   if (id === 'one_eye' || id === 'windwalker') {
     const [left, boundary, right, split, height] = cuts[id];
+    const poses = knightPoses(id);
     for (const [index, start, width] of [[1, left, right-left], [2, boundary, source.width-boundary]] as const) {
-      const key = `knight-${id}-${index}`;
+      const { key } = poses[index];
       if (scene.textures.exists(key)) continue;
       const canvas = scene.textures.createCanvas(key, width, height);
       if (!canvas) return false;
