@@ -23,9 +23,19 @@ Only one attack may run at a time.
 
 ## Current implementation
 
-`AttackScene` is registered with `AttackDirector`; it delegates Fireworm, knight, Bishop and Batch 4 identities to their illustrated presenters. The older procedural Fire Dragon remains as a technical presenter but is no longer assigned to starting knights. Unimplemented identities use generic temporary graphics. Registry descriptions for axe smash, decisive arc, and shield bash are configuration intent, not separate implemented presenters. The active capture owns its sound effects. The director routes existing visual beats to the audio controller after browser activation. Completion, Skip and abort stop capture voices, and a successful chess commit independently determines board or result feedback.
+`AttackScene` is registered with `AttackDirector`; it delegates Fireworm, knight, bishop, Batch 4–5 and pawn identities to their illustrated presenters. The older procedural Fire Dragon remains as a technical presenter but is no longer assigned to starting knights. Unimplemented identities use generic temporary graphics. Registry descriptions for axe smash, decisive arc, and shield bash are configuration intent, not separate implemented presenters. The active capture owns its sound effects. The director routes existing visual beats to the audio controller after browser activation. Completion, Skip and abort stop capture voices, and a successful chess commit independently determines board or result feedback.
 
 Leaving a game cancels its pending capture and presentation; it does not complete the move. Undo/Restart are disabled during attacks. Resizing updates labels and Skip in canvas coordinates and uniformly fits a shared 800 × 600 artwork space to the canvas. All presenters keep their existing timeline coordinates inside that space, including effects created after rotation; resize does not restart or complete the capture. See [the acceptance requirements](TEST_PLAN.md).
+
+## Capture preparation and cancellation
+
+`resolveCaptureAssets` uses the director’s persistent identities, captured piece and faction, pawn attack ID and presentation settings. The shared Hooligan portrait differs from the pawn atlas. Fireworm needs three attack poses or just ready as a defender. Knight defenders use frame zero, while attackers use the same pose keys and frames as the presenter. Arena adds the cove. Fireworm, Killer and the Batch 4 dragons share the rig flame in full motion. Reduced motion still needs any raider defender extracted from that rig.
+
+`AttackScene.preload` keeps the twelve-image queue and its parallel capacity. Creation cuts the rig and knight sheets before registering the presenter. `ensureReady` reuses Phaser textures and waits only for missing on-demand images. `prefetch` uses the same request pool and has no production callers. The scene never retries an exhausted eager download during a capture. An unavailable required image takes the existing safe completion path.
+
+Each subscriber has a separate deadline. Pawn attackers keep 4 seconds, their optional defenders 1 second, and other on-demand artwork 15 seconds. Skip or replacement releases the capture subscription. Only the final release stops an unfinished image. Shutdown destroys all subscriptions before unregistering the presenter. Saved handlers verify request identity before installing textures. Completion and Skip still go through the director once. Aborting a pending capture leaves the move uncommitted and terminal positions stay locked.
+
+**Phase 8C acceptance blocker.** With a cold 4 Mbps connection, 200 ms latency and 4× CPU slowdown, play e4 d5 exd5 without pauses. In [PR #28](reviews/phase-8c-baseline/README.md) all five Hooligan captures rendered the raider instead of Meathead. Keep the missing pair as a failure even when the position and Skip replay are correct. The optional atlas and fallback are explicit dependencies so a later scheduling change can share the intended image. See [PR 2 measurements](reviews/phase-8c-preparation.md).
 
 ## Implemented Attack Presenters
 ### Fire Dragon Vertical Slice (`FireDragonPresenter`)
