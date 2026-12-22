@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BattleAssetCoordinator } from '../game/animation/BattleAssetCoordinator';
 import { resolveCaptureAssets } from '../game/animation/captureAssets';
+import { deferredArt } from '../game/animation/deferredArt';
 import { frameKnight } from '../game/animation/knightAssets';
 import { AttackScene } from '../game/scenes/AttackScene';
 import { frameFireworm } from '../game/animation/firewormAssets';
@@ -25,14 +26,14 @@ describe('illustrated dependencies', () => {
       defenderColor: 'w', defenderPieceType: 'p', moveFrom: 'c6', moveTo: 'd4', attackDefinitionId: 'driller_charge',
     };
     expect(resolveCaptureAssets(context, { presentation: 'arena', reducedMotion: false })).toEqual({
-      eager: ['fireworm-cove', 'knight-hooligan', 'knight-driller_dragon'], images: [],
+      drawables: ['fireworm-cove', 'knight-hooligan', 'knight-driller_dragon'], images: [],
     });
-    expect(resolveCaptureAssets({ ...context, defenderPieceType: 'q' }, { presentation: 'board', reducedMotion: false }).eager).toEqual(['knight-driller_dragon']);
+    expect(resolveCaptureAssets({ ...context, defenderPieceType: 'q' }, { presentation: 'board', reducedMotion: false }).drawables).toEqual(['knight-driller_dragon']);
     expect(capture('one_eye', 'killer', { defenderColor: 'w', defenderPieceType: 'b' }).images).toEqual([]);
-    expect(capture('one_eye', 'driller_dragon').eager).toEqual([
+    expect(capture('one_eye', 'driller_dragon').drawables).toEqual([
       'knight-driller_dragon', 'knight-one_eye', 'knight-one_eye-1', 'knight-one_eye-2',
     ]);
-    expect(capture('poisonous_piffleworm', 'fireworm').eager).toEqual([
+    expect(capture('poisonous_piffleworm', 'fireworm').drawables).toEqual([
       'fireworm-ready', 'knight-poisonous_piffleworm', 'knight-piffle-release',
     ]);
   });
@@ -42,17 +43,17 @@ describe('illustrated dependencies', () => {
       attackerCharacterId: attacker, defenderCharacterId: 'rival_generic', attackDefinitionId: 'generic_strike',
       moveFrom: 'e4', moveTo: 'd5',
     }, { presentation: 'board', reducedMotion: true });
-    expect(assets.eager).not.toContain('fireworm-sheet');
-    expect(assets.eager).toContain('fireworm-raider');
+    expect(assets.drawables).not.toContain('fireworm-sheet');
+    expect(assets.drawables).toContain('fireworm-raider');
   });
 
   it('distinguishes shared defenders, poses and effects across families', () => {
-    expect(capture('fireworm', 'flamehuffer').eager).toEqual([
+    expect(capture('fireworm', 'flamehuffer').drawables).toEqual([
       'flamehuffer', 'fireworm-ready', 'fireworm-breath', 'fireworm-proud', 'fireworm-sheet',
     ]);
-    expect(capture('killer', 'viking_warrior').eager).toEqual(['knight-hooligan', 'fireworm-sheet']);
-    expect(capture('hookfang', 'rival_generic').eager).toEqual(['fireworm-raider', 'fireworm-sheet']);
-    expect(capture('mogadon', 'fireworm').eager).toEqual(['fireworm-ready']);
+    expect(capture('killer', 'viking_warrior').drawables).toEqual(['knight-hooligan', 'fireworm-sheet']);
+    expect(capture('hookfang', 'rival_generic').drawables).toEqual(['fireworm-raider', 'fireworm-sheet']);
+    expect(capture('mogadon', 'fireworm').drawables).toEqual(['fireworm-ready']);
     expect(capture('hiccup', 'hairy_scary_librarian').images.map(i => i.key)).toEqual([
       'bishop-hiccup-ready', 'bishop-hiccup-action', 'bishop-hiccup-proud', 'bishop-hiccup-release',
       'bishop-hiccup-glider', 'batch5-hairy_scary_librarian-ready',
@@ -61,7 +62,7 @@ describe('illustrated dependencies', () => {
       { key: 'pawn-meathead', optional: true, timeoutMs: 1000 }, { key: 'pawn-hooligan', timeoutMs: 4000 },
     ]);
     expect(pawn.images[0].fallback).toBe('fireworm-raider');
-    expect(pawn.eager).toEqual([]);
+    expect(pawn.drawables).toEqual([]);
   });
 });
 
@@ -71,6 +72,7 @@ function fixture() {
   const images: FakeImage[] = [];
   class FakeImage {
     src = '';
+    fetchPriority = '';
     naturalWidth = 1536;
     naturalHeight = 1024;
     onload: (() => void) | null = null;
@@ -90,7 +92,7 @@ describe('scene battle requests', () => {
   it('never retries missing startup artwork during a capture', () => {
     const { assets, images } = fixture();
     const done = vi.fn();
-    assets.ensureReady(capture('one_eye', 'killer'), done);
+    assets.ensureReady(capture('fireworm', 'killer'), done);
     expect(done).toHaveBeenCalledWith(false);
     expect(images).toHaveLength(0);
   });
@@ -113,15 +115,71 @@ describe('scene battle requests', () => {
     const textures = { exists: (key: string) => key === 'knight-driller_dragon', get: () => texture };
     const coordinator = new BattleAssetCoordinator({ textures } as unknown as Phaser.Scene);
     const done = vi.fn();
-    coordinator.prepareEager();
+    coordinator.prepareRig();
     coordinator.ensureReady(capture('driller_dragon', 'hiccup'), done);
     expect(done.mock.calls).toEqual([[false]]);
     expect(frames.size).toBe(0);
     source.width = 2172;
-    coordinator.prepareEager();
+    coordinator.prepareRig();
     coordinator.ensureReady(capture('driller_dragon', 'hookfang'), done);
     expect(done.mock.calls).toEqual([[false], [true]]);
     expect([...frames]).toEqual(['0', '1', '2']);
+  });
+
+  it('promotes a shared source, aborts unrelated work and rejects late stale errors', () => {
+    const { assets, images, install } = fixture();
+    const ready = vi.fn();
+    const first = assets.prefetch({ drawables: ['fireworm-ready', 'fireworm-cove'], images: [] });
+    const [cove, pose] = images;
+    const late = cove.onerror!;
+    expect(pose.fetchPriority).toBe('low');
+    assets.prefetch({ drawables: ['knight-hooligan'], images: [] }, true);
+    assets.ensureReady({ drawables: ['fireworm-ready'], images: [] }, ready);
+    first();
+    late();
+    expect(images).toHaveLength(2);
+    expect(cove.src).toBe('');
+    expect(pose.fetchPriority).toBe('auto');
+    expect(ready).not.toHaveBeenCalled();
+    pose.naturalHeight = pose.naturalWidth = 1254;
+    pose.onload!();
+    expect(install).toHaveBeenCalledOnce();
+    expect(ready.mock.calls).toEqual([[true]]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('retries failed, malformed and stalled deferred images with a fresh capture deadline', () => {
+    const { assets, images } = fixture();
+    const ready = vi.fn();
+    const request = { drawables: ['fireworm-ready'], images: [] };
+    assets.prefetch(request);
+    vi.advanceTimersByTime(19000);
+    assets.ensureReady(request, ready);
+    vi.advanceTimersByTime(19999);
+    expect(ready).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    assets.ensureReady(request, ready);
+    images[1].onerror!();
+    assets.ensureReady(request, ready);
+    images[2].onload!();
+    assets.ensureReady(request, ready);
+    images[3].naturalHeight = images[3].naturalWidth = 1254;
+    images[3].onload!();
+    expect(ready.mock.calls).toEqual([[false], [false], [false], [true]]);
+  });
+
+  it('settles a thrown texture installation and allows a retry', () => {
+    const { assets, images, install } = fixture();
+    const ready = vi.fn();
+    install.mockImplementationOnce(() => { throw Error('upload failed'); });
+    assets.ensureReady(pawn, ready);
+    images[1].onload!();
+    expect(ready.mock.calls).toEqual([[false]]);
+    expect(vi.getTimerCount()).toBe(0);
+    assets.ensureReady(pawn, ready);
+    images[2].onload!();
+    images[3].onload!();
+    expect(ready.mock.calls).toEqual([[false], [true]]);
   });
 
   it('gives a late required consumer its own four seconds', () => {
@@ -129,7 +187,7 @@ describe('scene battle requests', () => {
     const done = vi.fn();
     assets.prefetch(pawn);
     vi.advanceTimersByTime(900);
-    assets.ensureReady({ eager: [], images: [pawnAtlas('meathead')] }, done);
+    assets.ensureReady({ drawables: [], images: [pawnAtlas('meathead')] }, done);
     vi.advanceTimersByTime(3999);
     expect(done).not.toHaveBeenCalled();
     expect(images).toHaveLength(2);
@@ -159,7 +217,7 @@ describe('scene battle requests', () => {
     const { assets, images, keys } = fixture();
     const fallback = vi.fn(), required = vi.fn();
     assets.ensureReady(pawn, fallback);
-    assets.ensureReady({ eager: [], images: [pawnAtlas('meathead')] }, required);
+    assets.ensureReady({ drawables: [], images: [pawnAtlas('meathead')] }, required);
     images[1].onload!();
     vi.advanceTimersByTime(999);
     expect(fallback).not.toHaveBeenCalled();
@@ -188,7 +246,7 @@ describe('scene battle requests', () => {
   it('retries errors, invalid atlases and timeouts, ignoring abandoned completions', () => {
     const { assets, images, install } = fixture();
     const ready = vi.fn();
-    const request = { eager: [], images: [pawnAtlas('hooligan')] };
+    const request = { drawables: [], images: [pawnAtlas('hooligan')] };
     assets.ensureReady(request, ready);
     const late = images[0].onload!;
     images[0].onerror!();
@@ -227,8 +285,8 @@ describe('scene battle requests', () => {
   });
 });
 
-describe('eager preparation', () => {
-  it('keeps all twelve unique images in the original startup order', () => {
+describe('gameplay preparation', () => {
+  it('gates only on rig and keeps all twelve unique sources across both stages', () => {
     const list = new Map<string, string>();
     const image = vi.fn((key: string, url: string) => list.set(key, url));
     const load = { image, list, maxParallelDownloads: 4 };
@@ -238,6 +296,8 @@ describe('eager preparation', () => {
     scene.preload();
     expect(scene.isPresentationReady()).toBe(false);
     expect(load.maxParallelDownloads).toBeGreaterThanOrEqual(list.size);
+    expect(image.mock.calls).toEqual([['fireworm-sheet', '/art/fireworm/rig.png']]);
+    for (const {key, url} of deferredArt) image(key, url);
     expect(image.mock.calls.map(([key]) => key)).toEqual([
       'fireworm-sheet', 'fireworm-cove', 'fireworm-ready', 'fireworm-breath', 'fireworm-proud', 'flamehuffer',
       'knight-piffle-release', 'knight-hooligan', 'knight-windwalker', 'knight-one_eye',
@@ -274,6 +334,28 @@ describe('eager preparation', () => {
     expect(drawImage).toHaveBeenCalledTimes(4);
     expect(drawImage).toHaveBeenCalledWith(source, right, split, width-right, height-split,
       right-boundary, split, width-right, height-split);
+  });
+
+  it('discards a partially drawn canvas before retrying a cached sheet', () => {
+    const keys = new Set(['knight-one_eye', 'fireworm-raider']);
+    const drawImage = vi.fn().mockImplementationOnce(() => { throw Error('canvas exhausted'); });
+    const textures = {
+      exists: (key: string) => keys.has(key),
+      remove: (key: string) => keys.delete(key),
+      get: () => ({ getSourceImage: () => ({width:2172, height:724}), has: () => true }),
+      createCanvas: (key: string) => {
+        keys.add(key);
+        return { getContext: () => ({drawImage}), refresh: vi.fn() };
+      },
+    };
+    const coordinator = new BattleAssetCoordinator({ textures } as unknown as Phaser.Scene);
+    const ready = vi.fn();
+    const attack = capture('one_eye', 'rival_generic');
+    coordinator.ensureReady(attack, ready);
+    expect(keys.has('knight-one_eye-1')).toBe(false);
+    coordinator.ensureReady(attack, ready);
+    expect(ready.mock.calls).toEqual([[false], [true]]);
+    expect(drawImage).toHaveBeenCalledTimes(5);
   });
 
   it('retains the shared flame and raider cuts and ignores a missing rig', () => {

@@ -8,7 +8,7 @@ import { resolveFirewormDefender } from './firewormDefender';
 import type { BattleImage } from './battleImages';
 
 export interface CaptureAssets {
-  eager: string[];
+  drawables: string[];
   images: BattleImage[];
 }
 
@@ -25,7 +25,7 @@ export function illustratedAttacker(context: AttackContext) {
 export function resolveCaptureAssets(context: AttackContext, settings: Pick<AttackPlaybackSettings, 'presentation' | 'reducedMotion'>,
   actor = illustratedAttacker(context)): CaptureAssets {
   const { attackerCharacterId: attacker, defenderCharacterId: defender } = context;
-  const eager: string[] = settings.presentation === 'arena' ? ['fireworm-cove'] : [];
+  const drawables: string[] = settings.presentation === 'arena' ? ['fireworm-cove'] : [];
   const images: BattleImage[] = [];
   const { pawn, knight, bishop, batch4, batch5 } = actor;
 
@@ -38,22 +38,22 @@ export function resolveCaptureAssets(context: AttackContext, settings: Pick<Atta
   const budget = pawn ? PAWN_DEFENDER_LOAD_MS : undefined;
   images.push(...bishopImages(bishop ?? null, bishopTarget, budget));
   if (batch5Target) images.push({ ...batch5Images(batch5Target, true)[0], optional: true, timeoutMs: budget });
-  if (pawnTarget) images.push({ ...pawnAtlas(pawnTarget), fallback: texture, optional: true, timeoutMs: budget });
+  if (pawnTarget) images.push({ ...pawnAtlas(pawnTarget), priority: 'high', fallback: texture, optional: true, timeoutMs: budget });
   if (rookTarget) images.push({ ...batch4Images(rookTarget, true)[0], optional: true, timeoutMs: budget });
 
-  if (defender === 'fireworm' && type === 'r' && color === 'w') eager.push('fireworm-ready');
-  if (!pawn && defender === 'viking_warrior' && type === 'p' && color === 'w') eager.push('knight-hooligan');
-  if (texture && !pawnTarget && !bishopTarget && !batch5Target) eager.push(texture);
+  if (defender === 'fireworm' && type === 'r' && color === 'w') drawables.push('fireworm-ready');
+  if (!pawn && defender === 'viking_warrior' && type === 'p' && color === 'w') drawables.push('knight-hooligan');
+  if (texture && !pawnTarget && !bishopTarget && !batch5Target) drawables.push(texture);
 
   if (pawn) images.push(pawnAtlas(pawn));
   else if (batch5) images.push(...batch5Images(batch5));
   else if (batch4) images.push(...batch4Images(batch4));
   else if (knight) {
-    eager.push(...new Set(knightPoses(knight).map(pose => pose.key)));
+    drawables.push(...new Set(knightPoses(knight).map(pose => pose.key)));
   } else if (attacker === 'fireworm') {
-    eager.push('fireworm-ready', 'fireworm-breath', 'fireworm-proud');
+    drawables.push('fireworm-ready', 'fireworm-breath', 'fireworm-proud');
   }
   const usesFlame = attacker === 'fireworm' || bishop === 'killer' || (batch4 && batch4 !== 'stoick');
-  if (usesFlame && !settings.reducedMotion) eager.push('fireworm-sheet');
-  return { eager, images };
+  if (usesFlame && !settings.reducedMotion) drawables.push('fireworm-sheet');
+  return { drawables, images };
 }

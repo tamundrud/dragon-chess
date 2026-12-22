@@ -9,11 +9,11 @@ import { Batch4Presenter } from '../animation/Batch4Presenter';
 import { Batch5Presenter } from '../animation/Batch5Presenter';
 import { PawnPresenter } from '../animation/PawnPresenter';
 import { pawnFacesLeft } from '../animation/pawnAssets';
-import { preloadKnights } from '../animation/knightAssets';
+import { KNIGHTS, knightPoses } from '../animation/knightAssets';
 import { BattleAssetCoordinator } from '../animation/BattleAssetCoordinator';
 import { illustratedAttacker, resolveCaptureAssets } from '../animation/captureAssets';
 import { FirewormPresenter } from '../animation/FirewormPresenter';
-import { preloadFireworm } from '../animation/firewormAssets';
+import { SettingsStore } from '../../settings/SettingsStore';
 import { FireDragonPresenter } from '../animation/FireDragonPresenter';
 import { ATTACK_ART_WIDTH, ATTACK_ART_HEIGHT, fitAttackArtwork } from '../animation/attackLayout';
 
@@ -57,15 +57,48 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   public isPresentationReady(): boolean { return !this.cleanedUp; }
 
   preload(): void {
-    preloadFireworm(this, 'webp');
-    preloadKnights(this);
-    // Start the whole boot queue so image completion doesn't depend on a
-    // scene update refilling Phaser's Android loader queue.
-    this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, this.load.list.size);
+    this.load.image('fireworm-sheet', '/art/fireworm/rig.png');
+  }
+
+  private unsubscribeSettings?: () => void;
+
+  stopWarming(): void {
+    this.assets?.stopPrefetch();
+  }
+
+  warmCapture(context: AttackContext): void {
+    const settings = SettingsStore.getInstance().get();
+    if (!settings.animationEnabled || settings.animationMode === 'instant') return;
+    const { drawables, images } = resolveCaptureAssets(context, {
+      presentation: settings.attackPresentation, reducedMotion: settings.reducedMotion,
+    });
+    // A shared portrait is distinct from the cold pawn attack atlases.
+    const defenders = images.filter(image => image.optional && !image.key.startsWith('pawn-'));
+    this.battleAssets.prefetch({ drawables, images: defenders });
+  }
+
+  warmMovedPiece(id: string | undefined): void {
+    const settings = SettingsStore.getInstance().get();
+    if (!settings.animationEnabled || settings.animationMode === 'instant') return;
+    const knight = KNIGHTS.find(name => name === id);
+    const drawables = knight ? knightPoses(knight).map(pose => pose.key)
+      : id === 'fireworm' ? ['fireworm-ready', 'fireworm-breath', 'fireworm-proud']
+      : id === 'viking_warrior' ? ['knight-hooligan'] : [];
+    if (!drawables.length) return;
+    if (knight === 'driller_dragon' || knight === 'poisonous_piffleworm') drawables.push('knight-hooligan');
+    if (settings.attackPresentation === 'arena') drawables.push('fireworm-cove');
+    this.battleAssets.prefetch({ drawables, images: [] }, id === 'viking_warrior');
   }
 
   create(): void {
-    this.battleAssets.prepareEager();
+    this.battleAssets.prepareRig();
+    const store = SettingsStore.getInstance();
+    let presentation = store.get().attackPresentation;
+    this.unsubscribeSettings = store.subscribe(settings => {
+      if (!settings.animationEnabled || settings.animationMode === 'instant' ||
+          settings.attackPresentation !== presentation) this.stopWarming();
+      presentation = settings.attackPresentation;
+    });
     this.cleanedUp = false;
     this.overlayGraphics = this.add.graphics();
     this.stageContainer = this.add.container(0, 0);
@@ -213,7 +246,7 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
         callback?.();
       });
       const assets = resolveCaptureAssets(context, settings, actor);
-      if (assets.images.length) {
+      if (assets.images.length || assets.drawables.length) {
         this.statusText.setText('Getting ready…');
         this.attackerText.setText(CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName.toUpperCase() ?? 'ATTACKER');
         this.defenderText.setText('');
@@ -524,6 +557,7 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
 
   private handleSceneCleanup(): void {
     if (this.cleanedUp) return;
+    this.unsubscribeSettings?.();
     this.assets?.destroy();
     this.assets = undefined;
     AttackDirector.getInstance().unregisterPresenter(this);

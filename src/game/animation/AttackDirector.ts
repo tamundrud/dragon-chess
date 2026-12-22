@@ -10,6 +10,34 @@ import { pawnAttacker } from './pawnAssets';
 export type AttackLifecycleListener = (state: AttackLifecycleState, context: AttackContext | null) => void;
 export type AttackCompletionCallback = (reachedImpact: boolean) => void;
 
+export function resolveAttack(move: ChessMoveResult, identities?: {
+  attacker?: string; defender?: string; defenderSquare?: string;
+}) {
+  const characterReg = CharacterRegistry.getInstance();
+  const attackReg = AttackRegistry.getInstance();
+
+  const attackerChar = (identities?.attacker && characterReg.getById(identities.attacker)) || characterReg.getByPiece(move.color, move.piece, move.from);
+  const defenderColor = move.color === 'w' ? 'b' : 'w';
+  const defenderChar = (identities?.defender && characterReg.getById(identities.defender)) || characterReg.getByPiece(defenderColor, move.captured ?? 'p', move.to);
+
+  const captureAttackId = move.captured && move.piece === attackerChar.pieceType ? attackerChar.captureAttackId : undefined;
+  const attackId = captureAttackId ?? attackerChar.defaultAttackId;
+  const attackDef = attackReg.getById(attackId) || attackReg.getById('generic_strike')!;
+
+  const context: AttackContext = {
+    moveFrom: move.from,
+    moveTo: move.to,
+    defenderSquare: identities?.defenderSquare ?? move.to,
+    attackerCharacterId: attackerChar.id,
+    defenderCharacterId: defenderChar.id,
+    attackDefinitionId: attackDef.id,
+    isPromotion: !!move.promotion,
+    defenderPieceType: move.captured,
+    defenderColor,
+  };
+  return { context, attackDef };
+}
+
 export class AttackDirector {
   private static instance: AttackDirector;
   private state: AttackLifecycleState = 'idle';
@@ -78,28 +106,8 @@ export class AttackDirector {
     };
 
     const settings = SettingsStore.getInstance().get();
-    const characterReg = CharacterRegistry.getInstance();
-    const attackReg = AttackRegistry.getInstance();
-
-    const attackerChar = (identities?.attacker && characterReg.getById(identities.attacker)) || characterReg.getByPiece(move.color, move.piece, move.from);
-    const defenderColor = move.color === 'w' ? 'b' : 'w';
-    const defenderChar = (identities?.defender && characterReg.getById(identities.defender)) || characterReg.getByPiece(defenderColor, move.captured ?? 'p', move.to);
-    
-    const captureAttackId = move.captured && move.piece === attackerChar.pieceType ? attackerChar.captureAttackId : undefined;
-    const attackId = captureAttackId ?? attackerChar.defaultAttackId;
-    const attackDef = attackReg.getById(attackId) || attackReg.getById('generic_strike')!;
-
-    this.currentContext = {
-      moveFrom: move.from,
-      moveTo: move.to,
-      defenderSquare: identities?.defenderSquare ?? move.to,
-      attackerCharacterId: attackerChar.id,
-      defenderCharacterId: defenderChar.id,
-      attackDefinitionId: attackDef.id,
-      isPromotion: !!move.promotion,
-      defenderPieceType: move.captured,
-      defenderColor,
-    };
+    const { context, attackDef } = resolveAttack(move, identities);
+    this.currentContext = context;
     this.currentDefinition = attackDef;
     this.onCompleteCallback = onComplete;
     this.onAbortCallback = onAbort ?? null;
@@ -119,7 +127,7 @@ export class AttackDirector {
 
     const audio = AudioController.getInstance();
     const pawn = pawnAttacker(this.currentContext);
-    const cues = captureCues(pawn ? `${pawn}_pawn` : attackerChar.id);
+    const cues = captureCues(pawn ? `${pawn}_pawn` : context.attackerCharacterId);
     const cueIds = Object.values(cues).flat();
     audio.preload([...cueIds, 'light_hit']);
     const audioBeat = (beat: BattleBeat) => {

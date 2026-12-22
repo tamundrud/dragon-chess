@@ -21,7 +21,7 @@ vi.mock('phaser', () => ({ default: {
     scale = { updateBounds: host.updateBounds, setParentSize: host.setParentSize };
     scene = {
       getScene: (key: string) => key === 'AttackScene'
-        ? { isPresentationReady: () => host.presentationReady, events: host.attackEvents } : host.board,
+        ? { stopWarming: host.stopWarming, warmCapture: host.warmCapture, warmMovedPiece: host.warmMovedPiece, isPresentationReady: () => host.presentationReady, events: host.attackEvents } : host.board,
       isSleeping: () => false, isActive: () => true,
       getScenes: () => [], stop: vi.fn(),
     };
@@ -38,6 +38,7 @@ const host = vi.hoisted(() => ({
     updateSelection: ReturnType<typeof vi.fn>;
   },
   destroy: vi.fn(),
+  stopWarming: vi.fn(), warmCapture: vi.fn(), warmMovedPiece: vi.fn(),
   canvas: null as unknown as HTMLCanvasElement,
   updateBounds: vi.fn(),
   setParentSize: vi.fn(),
@@ -96,6 +97,8 @@ describe('PhaserGameManager lifecycle', () => {
   });
 
   function expectSilentBoard(game: ReturnType<typeof mount>, from: string, to: string) {
+    host.warmCapture.mockClear();
+    host.warmMovedPiece.mockClear();
     const sound = vi.spyOn(AudioController.getInstance(), 'playSound');
     const attack = vi.spyOn(director, 'startAttack');
     game.board.updateSelection.mockClear();
@@ -107,6 +110,8 @@ describe('PhaserGameManager lifecycle', () => {
       expect(game.board.updateBoardState).not.toHaveBeenCalled();
       expect(attack).not.toHaveBeenCalled();
       expect(sound).not.toHaveBeenCalled();
+      expect(host.warmCapture).not.toHaveBeenCalled();
+      expect(host.warmMovedPiece).not.toHaveBeenCalled();
     } finally {
       attack.mockRestore();
       sound.mockRestore();
@@ -173,6 +178,7 @@ describe('PhaserGameManager lifecycle', () => {
     const game = mount(new ChessGameController(fen));
     const before = game.controller.getFen();
     game.move(from, to);
+    expect(host.warmCapture).toHaveBeenLastCalledWith(director.getCurrentContext());
     expect(director.getCurrentContext()).toMatchObject({ moveTo: to, defenderSquare: victim, attackDefinitionId: attack });
     expect(game.controller.getFen()).toBe(before);
     const stale = complete;
@@ -196,12 +202,28 @@ describe('PhaserGameManager lifecycle', () => {
     expect(promote).toHaveBeenCalledWith({ from, to }, color);
     expect(director.getState()).toBe('idle');
     game.manager.completePromotion(choice);
+    expect(host.warmCapture).toHaveBeenLastCalledWith(director.getCurrentContext());
     expect(director.getCurrentContext()).toMatchObject({ isPromotion: true, attackDefinitionId: attack });
     expect(game.controller.getFen()).toBe(before);
     complete();
     expect(game.controller.getPieceAt(to)).toEqual({ type: choice, color });
     game.controller.undo();
     expect(game.controller.getFen()).toBe(before);
+  });
+
+  it('stops speculative work on Undo and Restart and only warms legal captures', () => {
+    const game = mount();
+    host.warmCapture.mockClear();
+    host.stopWarming.mockClear();
+    game.move('g1', 'f3');
+    expect(host.warmMovedPiece).toHaveBeenLastCalledWith('one_eye');
+    expect(host.warmCapture).not.toHaveBeenCalled();
+    expect(host.stopWarming).not.toHaveBeenCalled();
+    game.controller.undo();
+    expect(host.stopWarming).toHaveBeenCalledOnce();
+    game.move('e2', 'e4');
+    game.controller.reset();
+    expect(host.stopWarming).toHaveBeenCalledTimes(2);
   });
 
   it('waits for the illustrated presentation before advertising readiness or accepting moves', () => {

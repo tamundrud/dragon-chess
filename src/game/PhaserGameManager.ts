@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { ChessGameController } from '../chess/ChessGameController';
-import { ChessMoveRequest, GameStatus, PieceColor, PieceType } from '../chess/chessTypes';
-import { AttackDirector, type AttackCompletionCallback } from './animation/AttackDirector';
+import { ChessMoveRequest, ChessMoveResult, GameStatus, PieceColor, PieceType } from '../chess/chessTypes';
+import { AttackDirector, resolveAttack, type AttackCompletionCallback } from './animation/AttackDirector';
 import { BoardScene } from './scenes/BoardScene';
 import { AttackScene } from './scenes/AttackScene';
 import { AudioController } from './audio/AudioController';
@@ -21,6 +21,7 @@ export class PhaserGameManager {
   private onReadyCallback: (() => void) | null = null;
   private isReady = false;
   private destroyed = false;
+  private committing = false;
   private pendingAttack: AttackCompletionCallback | null = null;
   private readonly handleReady = () => this.setupScenes();
   private readonly refreshInputBounds = () => {
@@ -74,6 +75,7 @@ export class PhaserGameManager {
     // Connect ChessGameController to BoardScene
     this.unsubscribeChess = this.controller.subscribe((status: GameStatus, board, lastMove) => {
       if (this.boardScene) {
+        if (!this.committing || status.isGameOver) this.attackScene?.stopWarming();
         this.boardScene.getInputController().setLocked(status.isGameOver);
         const legalMoves = this.boardScene.getInputController().getSelectedSquare()
           ? this.controller.getLegalMoves(this.boardScene.getInputController().getSelectedSquare()!).map((m) => m.to)
@@ -88,7 +90,10 @@ export class PhaserGameManager {
     
     this.unsubscribeInputSelect = inputController.onSelectionChange((square) => {
       if (this.boardScene) {
-        const legalTargets = square ? this.controller.getLegalMoves(square).map((m) => m.to) : [];
+        const moves = square ? this.controller.getLegalMoves(square) : [];
+        const legalTargets = moves.map(move => move.to);
+        const capture = moves.find(move => move.captured);
+        if (capture) this.attackScene?.warmCapture(resolveAttack(capture, this.identities(capture)).context);
         this.boardScene.updateSelection(square, legalTargets);
         if (legalTargets.length) AudioController.getInstance().playBoardCue('select');
       }
@@ -188,7 +193,6 @@ export class PhaserGameManager {
     // 2. Identify captures and present attack scene if applicable
     if (prepared.captured) {
       const director = AttackDirector.getInstance();
-      const defenderSquare = prepared.flags.includes('e') ? `${prepared.to[0]}${prepared.from[1]}` : prepared.to;
       const complete = (reachedImpact: boolean) => {
         if (this.destroyed || this.pendingAttack !== complete) return;
         this.pendingAttack = null;
@@ -205,11 +209,7 @@ export class PhaserGameManager {
         this.pendingAttack = null;
         this.controller.setInputLocked(false);
         this.boardScene?.getInputController().setLocked(false);
-      }, {
-        attacker: this.controller.getCharacterId(prepared.from),
-        defender: this.controller.getCharacterId(defenderSquare),
-        defenderSquare,
-      });
+      }, this.identities(prepared));
 
       if (!started) {
         this.pendingAttack = null;
@@ -229,10 +229,25 @@ export class PhaserGameManager {
     }
   }
 
+  private identities(move: ChessMoveResult) {
+    const defenderSquare = move.flags.includes('e') ? `${move.to[0]}${move.from[1]}` : move.to;
+    return {
+      attacker: this.controller.getCharacterId(move.from),
+      defender: this.controller.getCharacterId(defenderSquare),
+      defenderSquare,
+    };
+  }
+
   private commitWithAudio(request: ChessMoveRequest, capture: boolean, reachedImpact = false): void {
-    if (!this.controller.commitMove(request)) return;
+    this.committing = true;
+    try {
+      if (!this.controller.commitMove(request)) return;
+    } finally {
+      this.committing = false;
+    }
     const audio = AudioController.getInstance();
     const status = this.controller.getStatus();
+    if (!capture && !status.isGameOver) this.attackScene?.warmMovedPiece(this.controller.getCharacterId(request.to));
     if (status.status === 'checkmate') audio.playResult('mate');
     else if (status.inCheck && !status.isGameOver) audio.playResult('check');
     else if (!capture) audio.playBoardCue('move');
