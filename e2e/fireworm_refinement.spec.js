@@ -37,7 +37,7 @@ test('complete character poses are connected transparent silhouettes', async({pa
   const results=await page.evaluate(async()=>{
     const results=[];
     for(const name of ['ready','breath','proud','flamehuffer']){
-      const im=new Image();im.src=`/art/fireworm/${name}.png`;await im.decode();
+      const im=new Image();im.src=`/art/fireworm/${name}.webp`;await im.decode();
       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);
       const rgba=ctx.getImageData(0,0,c.width,c.height).data,n=c.width*c.height,solid=new Uint8Array(n),queue=new Int32Array(n);
       let count=0,largest=0;

@@ -1,0 +1,11 @@
+/art/fireworm/breath { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/fireworm/cove { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/fireworm/flamehuffer { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/fireworm/proud { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/fireworm/ready { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/knights/driller_dragon { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/knights/hooligan { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/knights/one_eye { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/knights/piffle-release { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/knights/poisonous_piffleworm { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
+/art/knights/windwalker { diff: [ 0, 0, 0, 0 ], max: [ 0, 0, 0, 0 ], opaque: 0 }
