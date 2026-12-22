@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import type { BattleImage } from './battleImages';
 import type { AttackContext } from './attackTypes';
 
 export type PawnFaction = 'hooligan' | 'meathead';
@@ -30,41 +30,13 @@ export function pawnRookDefender(context: AttackContext): 'hookfang' | 'common_o
   if (context.defenderColor === 'b' && context.defenderCharacterId === 'common_or_garden') return 'common_or_garden';
 }
 
-export function loadPawnAtlas(scene: Phaser.Scene, faction: PawnFaction, done: (available: boolean) => void, timeoutMs = 4000): () => void {
+export function pawnAtlas(faction: PawnFaction): BattleImage {
   const key = pawnTexture(faction);
-  if (scene.textures.exists(key)) {
-    done(true);
-    return () => {};
-  }
-
-  const image = new Image();
-  let pending = true;
-  const cancel = () => {
-    if (!pending) return;
-    pending = false;
-    clearTimeout(timeout);
-    image.onload = null;
-    image.onerror = null;
-    if (!image.complete) image.removeAttribute('src');
+  return {
+    key, url: `/art/batch6/${faction}.webp`, timeoutMs: 4000,
+    install(textures, image) {
+      if (image.naturalWidth !== PAWN_FRAME_SIZE * 3 || image.naturalHeight !== PAWN_FRAME_SIZE * 2) return;
+      textures.addSpriteSheet(key, image, { frameWidth: PAWN_FRAME_SIZE, frameHeight: PAWN_FRAME_SIZE });
+    },
   };
-  const finish = (available: boolean) => {
-    if (!pending) return;
-    cancel();
-    done(available);
-  };
-  const timeout = setTimeout(() => finish(false), timeoutMs);
-  image.onerror = () => finish(false);
-  image.onload = () => {
-    if (!pending) return;
-    if (image.naturalWidth !== PAWN_FRAME_SIZE * 3 || image.naturalHeight !== PAWN_FRAME_SIZE * 2) {
-      finish(false);
-      return;
-    }
-    if (!scene.textures.exists(key)) {
-      scene.textures.addSpriteSheet(key, image, { frameWidth: PAWN_FRAME_SIZE, frameHeight: PAWN_FRAME_SIZE });
-    }
-    finish(scene.textures.exists(key));
-  };
-  image.src = `/art/batch6/${faction}.webp`;
-  return cancel;
 }

@@ -3,7 +3,7 @@ import { BISHOPS, bishopHeightRatio, type BishopId } from './bishopAssets';
 import { CharacterRegistry } from '../characters/CharacterRegistry';
 import { defenderFlipX, resolveFirewormDefender } from './firewormDefender';
 import { knightImpact } from './knightImpact';
-import { KNIGHTS, type KnightId } from './knightAssets';
+import { KNIGHTS, knightPoses, type KnightId } from './knightAssets';
 import type { AttackContext, AttackDefinition, AttackLifecycleState, AttackPlaybackSettings, AttackPresenter } from './attackTypes';
 
 export class KnightPresenter implements AttackPresenter {
@@ -23,10 +23,7 @@ export class KnightPresenter implements AttackPresenter {
     const root = this.root = scene.add.container(0, 0); this.parent.add(root);
     if (settings.presentation === 'arena') root.add(scene.add.image(400, 300, 'fireworm-cove').setDisplaySize(800, 600));
     const dragon = scene.add.container(245, 490);
-    const poses = [0, 1, 2].map(i => scene.add.image(0, 0,
-      id === 'poisonous_piffleworm' && i === 1 ? 'knight-piffle-release' :
-        (id === 'one_eye' || id === 'windwalker') && i > 0 ? `knight-${id}-${i}` : `knight-${id}`,
-      (id === 'poisonous_piffleworm' && i === 1) || ((id === 'one_eye' || id === 'windwalker') && i > 0) ? undefined : String(i))
+    const poses = knightPoses(id).map(({ key, frame }, i) => scene.add.image(0, 0, key, frame)
       .setDisplaySize(id === 'poisonous_piffleworm' ? 300 : 410, id === 'poisonous_piffleworm' ? 300 : 410)
       .setOrigin(0.5, 0.94).setAlpha(i === 0 ? 1 : 0));
     dragon.add(poses);

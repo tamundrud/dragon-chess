@@ -9,7 +9,10 @@ export function preloadFireworm(scene: Phaser.Scene): void {
 
 /** Measured cutout bounds: the generator did not honour equal-cell spacing. */
 export function frameFireworm(scene: Phaser.Scene): void {
+  if (!scene.textures.exists('fireworm-sheet')) return;
   const texture = scene.textures.get('fireworm-sheet');
+  const source = texture.getSourceImage() as HTMLImageElement;
+  if (source.width < 1536 || source.height < 1010) return;
   const frames: [string, number, number, number, number][] = [
     ['flame', 1080, 570, 456, 350],
   ];
@@ -17,9 +20,9 @@ export function frameFireworm(scene: Phaser.Scene): void {
     if (!texture.has(name)) texture.add(name, 0, x, y, width, height);
   }
   if (!scene.textures.exists('fireworm-raider')) {
-    const raider = scene.textures.createCanvas('fireworm-raider', 545, 515)!;
+    const raider = scene.textures.createCanvas('fireworm-raider', 545, 515);
+    if (!raider) return;
     const ctx = raider.getContext();
-    const source = texture.getSourceImage() as HTMLImageElement;
     // The atlas's neighbouring flame tip overlaps an empty corner of the pawn
     // frame. Extract around it without cropping the hand or the lower boot.
     for (const [x, y, width, height] of [[0, 0, 545, 220], [0, 220, 450, 90], [0, 310, 545, 205]]) {
