@@ -4,9 +4,9 @@ export const KNIGHTS = ['windwalker', 'one_eye', 'driller_dragon', 'poisonous_pi
 export type KnightId = typeof KNIGHTS[number];
 
 export function preloadKnights(scene: Phaser.Scene): void {
-  scene.load.image('knight-piffle-release', '/art/knights/piffle-release.png');
-  scene.load.image('knight-hooligan', '/art/knights/hooligan.png');
-  for (const id of KNIGHTS) scene.load.image(`knight-${id}`, `/art/knights/${id}.png`);
+  scene.load.image('knight-piffle-release', '/art/knights/piffle-release.webp');
+  scene.load.image('knight-hooligan', '/art/knights/hooligan.webp');
+  for (const id of KNIGHTS) scene.load.image(`knight-${id}`, `/art/knights/${id}.webp`);
 }
 
 const frames: Record<KnightId, [number, number, number, number][]> = {

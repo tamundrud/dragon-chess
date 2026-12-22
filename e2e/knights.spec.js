@@ -51,7 +51,7 @@ test('a knight captures an illustrated opposing knight', async ({page}, info) =>
 
 test('a failed One Eye sheet skips only its capture and leaves Windwalker playable', async ({ page }) => {
   let requests = 0;
-  await page.route('**/art/knights/one_eye.png', route => {
+  await page.route('**/art/knights/one_eye.webp', route => {
     requests++;
     return route.abort();
   });
