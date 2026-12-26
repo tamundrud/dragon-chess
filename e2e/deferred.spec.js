@@ -48,6 +48,20 @@ for (const action of ['skip', 'leave', 'finish']) {
       const response = await held[0].request().response();
       expect(response?.ok()).toBe(true);
       expect(await response.finished()).toBeNull();
+      // The response may finish before Phaser installs the measured canvas cuts.
+      // Use the same read-only manager lookup as the PR #28 probe.
+      await expect.poll(() => ui.evaluate(el => {
+        let fiber = el[Object.keys(el).find(key => key.startsWith('__reactFiber$'))];
+        for (; fiber; fiber = fiber.return) {
+          for (let hook = fiber.memoizedState; hook; hook = hook.next) {
+            const manager = hook.memoizedState?.current;
+            if (manager?.game?.scene && manager.controller?.getFen) {
+              return manager.game.textures.exists('knight-one_eye-2');
+            }
+          }
+        }
+        return false;
+      })).toBe(true);
       // Advance inside One Eye's 850–1330 ms strike. Software rendering can
       // take longer than the assertion window to simulate a second of frames.
       await page.clock.runFor(1088);

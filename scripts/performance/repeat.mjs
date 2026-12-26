@@ -54,7 +54,11 @@ try {
     await cdp.send('HeapProfiler.collectGarbage');
     const retained = await page.evaluate(() => [0,1,2,3].map(i => window.prior.filter(set=>set[i].deref()).length));
     const {jsEventListeners, nodes} = await cdp.send('Memory.getDOMCounters');
-    console.log(JSON.stringify({round,...row,retained,jsEventListeners,nodes,errors}));
+    const {result} = await cdp.send('Runtime.evaluate', {
+      expression: 'getEventListeners(document).visibilitychange?.length ?? 0',
+      includeCommandLineAPI:true, returnByValue:true,
+    });
+    console.log(JSON.stringify({round,...row,retained,jsEventListeners,nodes,visibility:result.value,errors}));
   }
 } finally {
   await browser.close();
