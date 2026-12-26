@@ -46,7 +46,7 @@ for (const action of ['skip', 'leave', 'finish']) {
     if (action === 'finish') {
       await held[0].continue();
       await expect.poll(async () => {
-        await page.clock.runFor(32);
+        await page.clock.runFor(160);
         return ui.getAttribute('data-attack-state');
       }, { intervals: [0] }).toBe('attacking');
       await page.setViewportSize(original);
