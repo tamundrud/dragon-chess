@@ -4,6 +4,7 @@ import { BattleAssetCoordinator } from '../game/animation/BattleAssetCoordinator
 import { resolveCaptureAssets } from '../game/animation/captureAssets';
 import { deferredArt } from '../game/animation/deferredArt';
 import { frameKnight } from '../game/animation/knightAssets';
+import { SettingsStore } from '../settings/SettingsStore';
 import { AttackScene } from '../game/scenes/AttackScene';
 import { frameFireworm } from '../game/animation/firewormAssets';
 import { pawnAtlas } from '../game/animation/pawnAssets';
@@ -180,6 +181,28 @@ describe('scene battle requests', () => {
     images[2].onload!();
     images[3].onload!();
     expect(ready.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it.each(['board', 'arena'] as const)('keeps Fireworm transfers across a b5 pawn selection in %s', presentation => {
+    const { assets, images } = fixture();
+    const scene = new AttackScene();
+    Object.assign(scene, { assets });
+    const settings = SettingsStore.getInstance();
+    settings.update({ attackPresentation: presentation });
+    try {
+      scene.warmMovedPiece('fireworm');
+      scene.warmCapture({
+        moveFrom: 'b5', moveTo: 'a4', attackDefinitionId: 'meathead_shoulder_bump',
+        attackerCharacterId: 'rival_generic', defenderCharacterId: 'viking_warrior',
+        defenderPieceType: 'p', defenderColor: 'w',
+      });
+      scene.warmMovedPiece('fireworm');
+      expect(images).toHaveLength(presentation === 'arena' ? 4 : 3);
+      expect(images.every(image => image.src.includes('/art/fireworm/'))).toBe(true);
+      assets.destroy();
+    } finally {
+      settings.reset();
+    }
   });
 
   it('keeps a selected rook warm beyond one second but preserves the active pawn budget', () => {

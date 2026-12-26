@@ -13,7 +13,7 @@ try {
   for (let round=1; round<=10; round++) {
     await page.evaluate(() => performance.clearResourceTimings());
     await page.tap('#new-game-btn');
-    await page.waitForSelector('[data-game-ready=true]');
+    await page.locator('[data-game-ready=true]').waitFor();
     const row = await page.evaluate(() => {
       const ui = document.querySelector('#game-ui');
       let fiber = ui[Object.keys(ui).find(k => k.startsWith('__reactFiber$'))];
@@ -44,12 +44,12 @@ try {
       await page.touchscreen.tap(box.x+box.width/2+size*(square.charCodeAt(0)-100.5),
         box.y+box.height/2+size*(4.5-Number(square[1])));
     }
-    await page.waitForSelector('[data-attack-state=preparing]');
-    await page.waitForSelector('[data-attack-state=idle]');
+    await page.locator('[data-attack-state=preparing]').waitFor();
+    await page.locator('[data-attack-state=idle]').waitFor();
     row.sheet = await page.evaluate(() => performance.getEntriesByType('resource')
       .filter(r => r.name.endsWith('/one_eye.webp')).map(r => [r.transferSize,r.encodedBodySize]));
     await page.tap('#back-menu-btn');
-    await page.waitForSelector('#new-game-btn');
+    await page.locator('#new-game-btn').waitFor();
     await page.waitForTimeout(500);
     await cdp.send('HeapProfiler.collectGarbage');
     const retained = await page.evaluate(() => [0,1,2,3].map(i => window.prior.filter(set=>set[i].deref()).length));

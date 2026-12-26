@@ -211,6 +211,32 @@ describe('PhaserGameManager lifecycle', () => {
     expect(game.controller.getFen()).toBe(before);
   });
 
+  it.each([{ animationEnabled: false }, { animationMode: 'instant' as const }])(
+    'skips speculative reply generation for %o', settings => {
+      const game = mount();
+      SettingsStore.getInstance().update(settings);
+      game.move('a2', 'a4');
+      game.move('b7', 'b5');
+      const legal = vi.spyOn(game.controller, 'getLegalMoves');
+      host.warmMovedPiece.mockClear();
+      game.move('a1', 'a3');
+      expect(legal).not.toHaveBeenCalledWith();
+      expect(host.warmMovedPiece).not.toHaveBeenCalled();
+    },
+  );
+
+  it('uses the exposed rook identity before the opponent selects a legal pawn capture', () => {
+    const game = mount();
+    game.move('g2', 'g4');
+    game.move('h7', 'h5');
+    game.move('g4', 'g5');
+    host.warmCapture.mockClear();
+    game.move('h8', 'h6');
+    expect(host.warmCapture).toHaveBeenCalledWith(expect.objectContaining({
+      moveFrom: 'g5', moveTo: 'h6', defenderCharacterId: 'common_or_garden',
+    }));
+  });
+
   it('stops speculative work on Undo and Restart and only warms legal captures', () => {
     const game = mount();
     host.warmCapture.mockClear();

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { SettingsStore } from '../settings/SettingsStore';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, ChessMoveResult, GameStatus, PieceColor, PieceType } from '../chess/chessTypes';
 import { AttackDirector, resolveAttack, type AttackCompletionCallback } from './animation/AttackDirector';
@@ -247,11 +248,23 @@ export class PhaserGameManager {
     }
     const audio = AudioController.getInstance();
     const status = this.controller.getStatus();
-    if (!capture && !status.isGameOver) this.attackScene?.warmMovedPiece(this.controller.getCharacterId(request.to));
+
     if (status.status === 'checkmate') audio.playResult('mate');
     else if (status.inCheck && !status.isGameOver) audio.playResult('check');
     else if (!capture) audio.playBoardCue('move');
     else if (!reachedImpact) audio.playSound('capture');
+
+    if (capture || status.isGameOver) return;
+    const settings = SettingsStore.getInstance().get();
+    if (!settings.animationEnabled || settings.animationMode === 'instant') return;
+    const moved = this.controller.getPieceAt(request.to);
+    // A newly exposed portrait may have only one second to load on a pawn
+    // capture. Use chess.js to decide whether the opponent can take it.
+    const reply = moved && ['b', 'q', 'r'].includes(moved.type)
+      ? this.controller.getLegalMoves().find(move => move.piece === 'p' && move.captured && move.to === request.to)
+      : undefined;
+    if (reply) this.attackScene?.warmCapture(resolveAttack(reply, this.identities(reply)).context);
+    else this.attackScene?.warmMovedPiece(this.controller.getCharacterId(request.to));
   }
 
   public onPromotionRequired(callback: (request: ChessMoveRequest, turn: PieceColor) => void): () => void {

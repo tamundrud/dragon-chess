@@ -75,7 +75,11 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     // A shared portrait is distinct from the cold pawn attack atlases.
     const defenders = images.filter(image => image.optional && !image.key.startsWith('pawn-'))
       .map(image => ({ ...image, timeoutMs: undefined }));
-    this.battleAssets.prefetch({ drawables, images: defenders });
+    // A pawn-on-pawn selection has no cold atlas work to promote. Do not
+    // discard a moving knight or Fireworm just to warm the background.
+    const backgroundOnly = !defenders.length && drawables.every(key => key === 'fireworm-cove');
+    if (backgroundOnly && !drawables.length) return;
+    this.battleAssets.prefetch({ drawables, images: defenders }, backgroundOnly);
   }
 
   warmMovedPiece(id: string | undefined): void {
