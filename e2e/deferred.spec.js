@@ -45,10 +45,13 @@ for (const action of ['skip', 'leave', 'finish']) {
     expect(held).toHaveLength(1);
     if (action === 'finish') {
       await held[0].continue();
-      await expect.poll(async () => {
-        await page.clock.runFor(160);
-        return ui.getAttribute('data-attack-state');
-      }, { intervals: [0] }).toBe('attacking');
+      const response = await held[0].request().response();
+      expect(response?.ok()).toBe(true);
+      expect(await response.finished()).toBeNull();
+      // Advance inside One Eye's 850–1330 ms strike. Software rendering can
+      // take longer than the assertion window to simulate a second of frames.
+      await page.clock.runFor(1088);
+      await expect(ui).toHaveAttribute('data-attack-state', 'attacking');
       await page.setViewportSize(original);
       await page.clock.runFor(96);
       await expectCanvasSized(page);
