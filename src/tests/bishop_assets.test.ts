@@ -14,7 +14,7 @@ function fixture() {
     addImage: (key: string) => existing.add(key) } } as unknown as Phaser.Scene;
   const assets = new BattleAssetCoordinator(scene);
   const load = (id: BishopId, done: (ok: boolean) => void, defender?: BishopId) =>
-    assets.ensureReady({ eager: [], images: bishopImages(id, defender) }, done);
+    assets.ensureReady({ drawables: [], images: bishopImages(id, defender) }, done);
   return { load, images };
 }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { BattleImages } from './battleImages';
 import type { CaptureAssets } from './captureAssets';
+import { deferredArt } from './deferredArt';
 import { frameFireworm } from './firewormAssets';
 import { frameKnight, KNIGHTS } from './knightAssets';
 
@@ -9,48 +10,70 @@ type Cancel = () => void;
 export class BattleAssetCoordinator {
   private images: BattleImages;
   private consumers = new Set<Cancel>();
-  private invalid = new Set<string>();
+  private speculative?: Cancel;
   private destroyed = false;
 
   constructor(private scene: Phaser.Scene) {
     this.images = new BattleImages(scene);
   }
 
-  prepareEager(): void {
-    if (this.destroyed) return;
-    this.invalid.clear();
-    frameFireworm(this.scene);
-    const { textures } = this.scene;
-    if (!textures.exists('fireworm-sheet') || !textures.get('fireworm-sheet').has('flame')) {
-      this.invalid.add('fireworm-sheet');
-    }
-    for (const id of KNIGHTS) {
-      if (!frameKnight(this.scene, id)) this.invalid.add(`knight-${id}`);
-    }
+  prepareRig(): void {
+    if (!this.destroyed) frameFireworm(this.scene);
   }
 
-  prefetch(assets: CaptureAssets): Cancel {
-    return this.ensureReady(assets, () => {});
+  stopPrefetch(): void {
+    this.speculative?.();
+    this.speculative = undefined;
+  }
+
+  prefetch(assets: CaptureAssets, onlyIfIdle = false): Cancel {
+    if (onlyIfIdle && this.speculative) return () => {};
+    let finished = false;
+    const previous = this.speculative;
+    const next = this.request(assets, () => {
+      finished = true;
+      this.speculative = undefined;
+    }, true);
+    previous?.();
+    if (!finished) this.speculative = next;
+    return () => {
+      if (this.speculative === next) this.stopPrefetch();
+    };
   }
 
   ensureReady(assets: CaptureAssets, done: (available: boolean) => void): Cancel {
+    // Subscribe first so shared requests survive promotion with a fresh deadline.
+    const cancel = this.request(assets, done, false);
+    this.stopPrefetch();
+    return cancel;
+  }
+
+  private request({ drawables, images }: CaptureAssets, done: (ok: boolean) => void, speculative: boolean): Cancel {
     if (this.destroyed) return () => {};
-    // Phaser still owns the entire boot queue. Never re-request a failed boot image here.
-    if (!assets.eager.every(key => !this.invalid.has(key) && this.scene.textures.exists(key))) {
+    const { textures } = this.scene;
+    const knights = KNIGHTS.filter(id => drawables.includes(`knight-${id}`));
+    const validSheets = () => knights.every(id => !textures.exists(`knight-${id}`) || frameKnight(this.scene, id));
+    const rigReady = !drawables.includes('fireworm-sheet') ||
+      (textures.exists('fireworm-sheet') && textures.get('fireworm-sheet').has('flame'));
+    if (!rigReady || !validSheets() || (drawables.includes('fireworm-raider') && !textures.exists('fireworm-raider'))) {
       done(false);
       return () => {};
     }
+    const sources = deferredArt.filter(asset => drawables.includes(asset.key));
     const cancel = () => {
       if (this.consumers.delete(cancel)) release();
     };
     this.consumers.add(cancel);
-    const release = this.images.load(assets.images, available => {
-      if (this.consumers.delete(cancel)) done(available);
-    });
+    const release = this.images.load([...images, ...sources], available => {
+      if (this.consumers.delete(cancel)) {
+        done(available && validSheets() && drawables.every(key => textures.exists(key)));
+      }
+    }, speculative);
     return cancel;
   }
 
   cancel(): void {
+    this.stopPrefetch();
     this.consumers.forEach(cancel => cancel());
   }
 

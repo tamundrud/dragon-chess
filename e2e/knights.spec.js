@@ -57,7 +57,7 @@ test('a failed One Eye sheet skips only its capture and leaves Windwalker playab
   });
   await openGame(page, { pausedClock: true });
   const bootRequests = requests;
-  expect(bootRequests).toBeGreaterThan(0);
+  expect(bootRequests).toBe(0);
   const ui = page.locator('#game-ui');
   const play = async squares => {
     for (const square of squares) {
@@ -68,6 +68,8 @@ test('a failed One Eye sheet skips only its capture and leaves Windwalker playab
   await play(['g1', 'f3', 'e7', 'e5', 'f3', 'e5']);
   await expect(ui).toHaveAttribute('data-attack-state', 'idle');
   await expectTurn(page, 'black');
+  const failedRequests = requests;
+  expect(failedRequests).toBeGreaterThan(bootRequests);
   await activate(page.locator('#undo-btn'));
   await expectTurn(page, 'white');
   await play(['b1', 'c3', 'd7', 'd5', 'c3', 'd5']);
@@ -75,5 +77,5 @@ test('a failed One Eye sheet skips only its capture and leaves Windwalker playab
   await page.keyboard.press('Escape');
   await expect(ui).toHaveAttribute('data-attack-state', 'idle');
   await expectTurn(page, 'black');
-  expect(requests).toBe(bootRequests);
+  expect(requests).toBe(failedRequests);
 });

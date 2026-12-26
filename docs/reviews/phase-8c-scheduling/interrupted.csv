@@ -1,0 +1,20 @@
+trial,ready_ms,confirmed_move_ms,both_ms,completion_ms,errors
+local-start-1,3468,4002,,,
+local-start-1-warm1,2342,2884,,,
+local-start-1-warm2,2102,2632,,,
+mobile-start-1,23086,24055,,,
+mobile-start-1-warm1,8951,9677,,,
+mobile-start-1-warm2,8401,9229,,,
+slower-start-1,40736,41747,,,
+slower-start-1-warm1,10486,11168,,,
+slower-start-1-warm2,7499,8198,,,
+local-pawn-1,2165,2771,562,6484,
+mobile-pawn-1,23416,24573,2073,3954,
+slower-pawn-1,41883,42816,,3974,Missing both
+local-oneEye-1,2578,3221,106,7585,
+mobile-oneEye-1,22759,23623,295,4074,
+slower-oneEye-1,40325,41182,314,3993,
+local-fireworm-1,2486,3107,136,6544,
+mobile-fireworm-1,24815,25713,310,4081,
+slower-fireworm-1,41113,41884,313,3812,
+local-drillerArena-1,,,,,environment interrupted before next recorded result

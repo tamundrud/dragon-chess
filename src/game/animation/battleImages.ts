@@ -5,6 +5,7 @@ export interface BattleImage {
   url: string;
   timeoutMs?: number;
   optional?: boolean;
+  priority?: HTMLImageElement['fetchPriority'];
   fallback?: string;
   install?: (textures: Phaser.Textures.TextureManager, image: HTMLImageElement) => void;
 }
@@ -18,7 +19,7 @@ export class BattleImages {
 
   constructor(private scene: Phaser.Scene) {}
 
-  load(assets: BattleImage[], done: Done): Cancel {
+  load(assets: BattleImage[], done: Done, speculative = false): Cancel {
     const missing = assets.filter(asset => !this.scene.textures.exists(asset.key));
     const releases: Cancel[] = [];
     let remaining = missing.length;
@@ -30,7 +31,7 @@ export class BattleImages {
     if (!remaining) done(true);
     for (const asset of missing) {
       if (!active) break;
-      const release = this.subscribe(asset, ok => {
+      const release = this.subscribe(asset, speculative, ok => {
         if (!active) return;
         const failed = !ok && (!asset.optional || (asset.fallback && !this.scene.textures.exists(asset.fallback)));
         if (failed || --remaining === 0) {
@@ -44,11 +45,14 @@ export class BattleImages {
     return cancel;
   }
 
-  private subscribe(asset: BattleImage, done: Done): Cancel {
+  private subscribe(asset: BattleImage, speculative: boolean, done: Done): Cancel {
     const { key, url, timeoutMs = 15000 } = asset;
     const current = this.pending.get(key);
     const request = current ?? { image: new Image(), listeners: new Set<Done>() };
     const { image, listeners } = request;
+    if (!current || !speculative) {
+      image.fetchPriority = speculative ? 'low' : asset.priority ?? 'auto';
+    }
     const release = () => {
       clearTimeout(timer);
       if (!listeners.delete(notify)) return;
@@ -79,8 +83,14 @@ export class BattleImages {
         if (this.pending.get(key) !== request) return;
         const textures = this.scene.textures;
         if (!textures.exists(key)) {
-          if (asset.install) asset.install(textures, image);
-          else textures.addImage(key, image);
+          try {
+            if (asset.install) asset.install(textures, image);
+            else textures.addImage(key, image);
+          } catch {
+            if (textures.exists(key)) textures.remove(key);
+            settle(false);
+            return;
+          }
         }
         settle(textures.exists(key));
       };

@@ -16,6 +16,15 @@ const cases = {
   fireworm: ['a2a4 b7b5 a1a3 b5b4 a3b3 h7h6 b3b4', ['fireworm-ready','fireworm-raider']],
   drillerArena: ['a2a3 b8c6 d2d4 c6d4', ['knight-driller_dragon','knight-hooligan','fireworm-cove']],
 };
+// Optional additional openings keep the original five-case comparison unchanged.
+if (process.env.EXTRA_CASES === '1') {
+  for (const name of ['pawn','oneEye','fireworm']) {
+    const [line, keys] = cases[name];
+    cases[name+'Arena'] = [line, [...keys, 'fireworm-cove']];
+  }
+  cases.rook = ['g2g4 h7h5 g4g5 h8h6 g5h6', ['pawn-hooligan','batch4-common_or_garden-ready']];
+  cases.rooksArena = ['a2a4 a7a5 a1a3 a8a6 a3b3 a6b6 b3b6', ['fireworm-ready','flamehuffer','fireworm-cove']];
+}
 const context = { viewport: { width:390, height:844 }, deviceScaleFactor:2, isMobile:true, hasTouch:true };
 const out = resolve(process.argv[2] || 'test-results/phase8c');
 const trials = Number(process.env.TRIALS || 5);
@@ -119,7 +128,7 @@ async function attempt(profile, name, round) {
   try {
     await cdp.send('Network.enable');
     const requests = networkLog(cdp);
-    if (name === 'drillerArena') await page.addInitScript(() =>
+    if (name.endsWith('Arena')) await page.addInitScript(() =>
       localStorage.setItem('dragon_chess_settings_v1', JSON.stringify({attackPresentation:'arena'})));
     await page.goto('http://127.0.0.1:4198/', {waitUntil:'networkidle'});
     const [down,up,latency,rate] = profiles[profile];
