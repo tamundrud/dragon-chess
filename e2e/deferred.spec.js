@@ -43,15 +43,18 @@ for (const action of ['skip', 'leave', 'finish']) {
       await expect(ui).toHaveAttribute('data-game-ready', 'true', { timeout: 30000 });
     }
     expect(held).toHaveLength(1);
-    await Promise.allSettled(held.map(route => route.continue()));
     if (action === 'finish') {
-      await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource')
-        .some(r => r.name.endsWith('/one_eye.webp') && r.responseEnd > 0))).toBe(true);
-      await page.clock.runFor(650);
+      await held[0].continue();
+      await expect.poll(async () => {
+        await page.clock.runFor(32);
+        return ui.getAttribute('data-attack-state');
+      }, { intervals: [0] }).toBe('attacking');
       await page.setViewportSize(original);
       await page.clock.runFor(96);
       await expectCanvasSized(page);
       await captureScreenshot(page, info, 'one-eye-after-hold');
+    } else {
+      await Promise.allSettled(held.map(route => route.continue()));
     }
     await page.clock.runFor(5000);
     await expect(ui).toHaveAttribute('data-attack-state', 'idle');

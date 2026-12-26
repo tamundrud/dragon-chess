@@ -22,12 +22,18 @@ export function illustratedAttacker(context: AttackContext) {
   return { pawn, knight, bishop, batch4, batch5 };
 }
 
+export function attackPoses(id?: string): string[] {
+  const knight = KNIGHTS.find(name => name === id);
+  if (knight) return [...new Set(knightPoses(knight).map(pose => pose.key))];
+  return id === 'fireworm' ? ['fireworm-ready', 'fireworm-breath', 'fireworm-proud'] : [];
+}
+
 export function resolveCaptureAssets(context: AttackContext, settings: Pick<AttackPlaybackSettings, 'presentation' | 'reducedMotion'>,
   actor = illustratedAttacker(context)): CaptureAssets {
   const { attackerCharacterId: attacker, defenderCharacterId: defender } = context;
   const drawables: string[] = settings.presentation === 'arena' ? ['fireworm-cove'] : [];
   const images: BattleImage[] = [];
-  const { pawn, knight, bishop, batch4, batch5 } = actor;
+  const { pawn, bishop, batch4, batch5 } = actor;
 
   // Resolve intended art independently of what happens to be cached right now.
   const { texture, type, color } = resolveFirewormDefender(context, true, true);
@@ -48,11 +54,7 @@ export function resolveCaptureAssets(context: AttackContext, settings: Pick<Atta
   if (pawn) images.push(pawnAtlas(pawn));
   else if (batch5) images.push(...batch5Images(batch5));
   else if (batch4) images.push(...batch4Images(batch4));
-  else if (knight) {
-    drawables.push(...new Set(knightPoses(knight).map(pose => pose.key)));
-  } else if (attacker === 'fireworm') {
-    drawables.push('fireworm-ready', 'fireworm-breath', 'fireworm-proud');
-  }
+  else drawables.push(...attackPoses(attacker));
   const usesFlame = attacker === 'fireworm' || bishop === 'killer' || (batch4 && batch4 !== 'stoick');
   if (usesFlame && !settings.reducedMotion) drawables.push('fireworm-sheet');
   return { drawables, images };

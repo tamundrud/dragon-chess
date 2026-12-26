@@ -182,6 +182,30 @@ describe('scene battle requests', () => {
     expect(ready.mock.calls).toEqual([[false], [true]]);
   });
 
+  it('keeps a selected rook warm beyond one second but preserves the active pawn budget', () => {
+    const { assets, images } = fixture();
+    const scene = new AttackScene();
+    Object.assign(scene, { assets });
+    const context: AttackContext = {
+      moveFrom: 'g5', moveTo: 'h6', attackDefinitionId: 'hooligan_shield_skid',
+      attackerCharacterId: 'viking_warrior', defenderCharacterId: 'common_or_garden',
+      defenderPieceType: 'r', defenderColor: 'b',
+    };
+    scene.warmCapture(context);
+    vi.advanceTimersByTime(1100);
+    expect(images.map(image => image.src)).toEqual(['/art/batch4/common_or_garden-ready.webp']);
+    const ready = vi.fn();
+    assets.ensureReady(resolveCaptureAssets(context, { reducedMotion: false }), ready);
+    expect(images).toHaveLength(2);
+    images[1].onload!();
+    vi.advanceTimersByTime(999);
+    expect(ready).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(ready).toHaveBeenCalledWith(true);
+    expect(images[0].src).toBe('');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('gives a late required consumer its own four seconds', () => {
     const { assets, images } = fixture();
     const done = vi.fn();

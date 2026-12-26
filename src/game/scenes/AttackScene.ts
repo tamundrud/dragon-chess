@@ -9,9 +9,8 @@ import { Batch4Presenter } from '../animation/Batch4Presenter';
 import { Batch5Presenter } from '../animation/Batch5Presenter';
 import { PawnPresenter } from '../animation/PawnPresenter';
 import { pawnFacesLeft } from '../animation/pawnAssets';
-import { KNIGHTS, knightPoses } from '../animation/knightAssets';
 import { BattleAssetCoordinator } from '../animation/BattleAssetCoordinator';
-import { illustratedAttacker, resolveCaptureAssets } from '../animation/captureAssets';
+import { attackPoses, illustratedAttacker, resolveCaptureAssets } from '../animation/captureAssets';
 import { FirewormPresenter } from '../animation/FirewormPresenter';
 import { SettingsStore } from '../../settings/SettingsStore';
 import { FireDragonPresenter } from '../animation/FireDragonPresenter';
@@ -36,6 +35,7 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   private batch5Presenter!: Batch5Presenter;
   private pawnPresenter!: PawnPresenter;
   private assets?: BattleAssetCoordinator;
+  private waitingForArt = false;
   private cancelCapture?: () => void;
 
   private get battleAssets(): BattleAssetCoordinator {
@@ -73,19 +73,17 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
       presentation: settings.attackPresentation, reducedMotion: settings.reducedMotion,
     });
     // A shared portrait is distinct from the cold pawn attack atlases.
-    const defenders = images.filter(image => image.optional && !image.key.startsWith('pawn-'));
+    const defenders = images.filter(image => image.optional && !image.key.startsWith('pawn-'))
+      .map(image => ({ ...image, timeoutMs: undefined }));
     this.battleAssets.prefetch({ drawables, images: defenders });
   }
 
   warmMovedPiece(id: string | undefined): void {
     const settings = SettingsStore.getInstance().get();
     if (!settings.animationEnabled || settings.animationMode === 'instant') return;
-    const knight = KNIGHTS.find(name => name === id);
-    const drawables = knight ? knightPoses(knight).map(pose => pose.key)
-      : id === 'fireworm' ? ['fireworm-ready', 'fireworm-breath', 'fireworm-proud']
-      : id === 'viking_warrior' ? ['knight-hooligan'] : [];
+    const drawables = id === 'viking_warrior' ? ['knight-hooligan'] : attackPoses(id);
     if (!drawables.length) return;
-    if (knight === 'driller_dragon' || knight === 'poisonous_piffleworm') drawables.push('knight-hooligan');
+    if (id === 'driller_dragon' || id === 'poisonous_piffleworm') drawables.push('knight-hooligan');
     if (settings.attackPresentation === 'arena') drawables.push('fireworm-cove');
     this.battleAssets.prefetch({ drawables, images: [] }, id === 'viking_warrior');
   }
@@ -219,10 +217,11 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     const illustratedActive = this.illustratedActive = !!(pawn || actor.knight || bishopActive || batch4Active || batch5Active);
     this.firewormActive = definition.id === 'fireworm_fireworks' || illustratedActive;
     this.firewormBoard = this.firewormActive && settings.presentation !== 'arena';
+    this.waitingForArt = this.firewormActive;
     this.layoutStage(this.scale.width, this.scale.height);
     this.drawOverlay();
 
-    if (definition.id === 'fireworm_fireworks' || illustratedActive) {
+    if (this.firewormActive) {
       this.attackerContainer.setVisible(false);
       this.defenderContainer.setVisible(false);
       this.impactEffectContainer.setVisible(false);
@@ -246,14 +245,14 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
         callback?.();
       });
       const assets = resolveCaptureAssets(context, settings, actor);
-      if (assets.images.length || assets.drawables.length) {
-        this.statusText.setText('Getting ready…');
-        this.attackerText.setText(CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName.toUpperCase() ?? 'ATTACKER');
-        this.defenderText.setText('');
-      }
+      this.statusText.setText('Getting ready…');
+      this.attackerText.setText('');
+      this.defenderText.setText('');
       this.cancelCapture = this.battleAssets.ensureReady(assets, available => {
-        if (available) start();
-        else this.skip();
+        if (!available) return this.skip();
+        this.waitingForArt = false;
+        this.layoutStage(this.scale.width, this.scale.height);
+        start();
       });
       return;
     }
@@ -459,6 +458,7 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   }
 
   private cleanUpAttackPresentation(): void {
+    this.waitingForArt = false;
     this.cancelCapture?.();
     this.cancelCapture = undefined;
     this.pawnPresenter?.cleanup();
@@ -539,7 +539,8 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
       fontSize: statusFontSize,
       wordWrap: { width: Math.max(width * 0.9, statusFontSize * 2), useAdvancedWrap: true },
     });
-    this.statusText.setPosition(width / 2, this.firewormActive ? Math.max(statusFontSize, artwork.y + 28 * artwork.scale) : height * 0.22);
+    const combatY = this.firewormActive ? Math.max(statusFontSize, artwork.y + 28 * artwork.scale) : height * 0.22;
+    this.statusText.setPosition(width / 2, this.waitingForArt ? height / 2 : combatY);
     this.statusText.setStroke('#080808', this.firewormActive ? 4 : 0);
     for (const [text, side] of [[this.attackerText, 0.25], [this.defenderText, 0.75]] as const) {
       const x = this.pawnAttacksLeft ? 1 - side : side;
