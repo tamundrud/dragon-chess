@@ -18,6 +18,8 @@ test('New Game, Restart and Menu keep visibility listeners bounded', async ({ pa
   await page.goto('/');
   const menu = page.locator('#new-game-btn');
   await expect(menu).toBeVisible();
+  // GameShell subscribes to audio in a passive effect after the menu mounts.
+  await expect.poll(() => visibilityCount(cdp)).toBe(1);
   const baseline = await visibilityCount(cdp);
   const counts = [];
   for (let cycle = 1; cycle <= 20; cycle++) {
