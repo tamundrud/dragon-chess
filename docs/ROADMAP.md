@@ -1,5 +1,22 @@
 # Roadmap
 
+## Current offline-first sequence — release on hold
+
+The [O1 contract](plans/phase-8d-o1.md) governs the [original engineering plan](plans/offline-first.md). Earlier milestones below are historical.
+
+- **O1** Reproduce offline behavior and investigate timing. Stop for owner review.
+- **R1** Correct visibility listener growth independently.
+- **O2** Generate production inventory and installation metadata.
+- **O3** Implement offline storage and verified foreground preparation.
+- **Early device checkpoint after O3** Install, quit, relaunch offline and interrupt preparation on physical Android and Apple devices. Check Apple standalone storage separately from Safari before building the installation UI.
+- **O4** Storybook installation and repair interface.
+- **O5** Compare local demand loading and bounded selection preparation against the draft baseline. Defer network pawn deadline changes.
+- **O6** Safe updates. Start with complete active and candidate versions and controlled activation.
+- **O7** Automated offline qualification alongside unchanged regression gates.
+- **O8** Physical-device and family acceptance.
+
+Repository privacy and distribution are undecided. No deployment is approved.
+
 ## Phase 8A — Qualification record, release on hold
 
 The candidate through PR #25 includes the illustrated battle scenes, board pieces, Viking environment and audio. The [qualification record](reviews/phase-8a-qualification.md) separates technical results from pending acceptance. Fireworm retains its [owner approval](FIREWORM_BENCHMARK.md) for that showcase alone.
