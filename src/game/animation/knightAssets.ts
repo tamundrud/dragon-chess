@@ -3,12 +3,6 @@ import Phaser from 'phaser';
 export const KNIGHTS = ['windwalker', 'one_eye', 'driller_dragon', 'poisonous_piffleworm'] as const;
 export type KnightId = typeof KNIGHTS[number];
 
-export function preloadKnights(scene: Phaser.Scene): void {
-  scene.load.image('knight-piffle-release', '/art/knights/piffle-release.webp');
-  scene.load.image('knight-hooligan', '/art/knights/hooligan.webp');
-  for (const id of KNIGHTS) scene.load.image(`knight-${id}`, `/art/knights/${id}.webp`);
-}
-
 const frames: Record<KnightId, [number, number, number, number][]> = {
   windwalker: [[0, 0, 770, 725], [770, 0, 767, 725], [1537, 0, 630, 725]],
   one_eye: [[0, 0, 780, 724], [780, 0, 740, 724], [1520, 0, 652, 724]],
@@ -43,17 +37,23 @@ export function frameKnight(scene: Phaser.Scene, id: KnightId): boolean {
     for (const [index, start, width] of [[1, left, right-left], [2, boundary, source.width-boundary]] as const) {
       const { key } = poses[index];
       if (scene.textures.exists(key)) continue;
-      const canvas = scene.textures.createCanvas(key, width, height);
-      if (!canvas) return false;
-      const ctx = canvas.getContext();
-      if (index === 1) {
-        ctx.drawImage(source, start, 0, boundary-start, split, 0, 0, boundary-start, split);
-        ctx.drawImage(source, start, split, right-start, height-split, 0, split, right-start, height-split);
-      } else {
-        ctx.drawImage(source, start, 0, width, split, 0, 0, width, split);
-        ctx.drawImage(source, right, split, source.width-right, height-split, right-start, split, source.width-right, height-split);
+      try {
+        const canvas = scene.textures.createCanvas(key, width, height);
+        if (!canvas) return false;
+        const ctx = canvas.getContext();
+        if (index === 1) {
+          ctx.drawImage(source, start, 0, boundary-start, split, 0, 0, boundary-start, split);
+          ctx.drawImage(source, start, split, right-start, height-split, 0, split, right-start, height-split);
+        } else {
+          ctx.drawImage(source, start, 0, width, split, 0, 0, width, split);
+          ctx.drawImage(source, right, split, source.width-right, height-split, right-start, split, source.width-right, height-split);
+        }
+        canvas.refresh();
+      } catch {
+        // Phaser registers the canvas before drawing. Never reuse a partial cut.
+        if (scene.textures.exists(key)) scene.textures.remove(key);
+        return false;
       }
-      canvas.refresh();
     }
   }
   frames[id].forEach(([x, y, width, height], i) => {
