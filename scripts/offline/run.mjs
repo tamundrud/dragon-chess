@@ -63,7 +63,7 @@ try {
       const row={name,condition,i,started:new Date(),errors:[],positions:[],cpuBefore:cpu()};
       page.on('pageerror',e=>row.errors.push(e.message));
       page.on('requestfailed',r=>row.errors.push([r.url(),r.failure()?.errorText]));
-      page.on('response',r=>{ if (!r.ok() || !r.fromServiceWorker()) row.errors.push([r.url(),r.status()]); });
+      page.on('response',r=>{ if (!r.ok() || (!r.url().startsWith('blob:') && !r.fromServiceWorker())) row.errors.push([r.url(),r.status()]); });
       try { await play(row,page); }
       catch(e) { row.errors.push(e.message); }
       finally {
