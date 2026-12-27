@@ -10,7 +10,8 @@ const read = name => readFileSync(root+'/'+name, 'utf8').trim();
 const rows = name => read(name+'.jsonl').split('\n').map(line => JSON.parse(line));
 const config = JSON.parse(read('config.json'));
 const setup = JSON.parse(read('setup.json'));
-const inventory = JSON.parse(read('inventory.json'));
+// Archived runs share a single byte-identical inventory.
+const inventory = JSON.parse(read(existsSync(root+'/inventory.json') ? 'inventory.json' : '../inventory.json'));
 const attempts = rows('rows');
 const id = r => [r.i,r.name,r.condition].join('/');
 const expected = new Set();
@@ -26,6 +27,9 @@ assert.equal(inventory.revision, revision);
 const pairs = inventory.files.map(f => [f.url,f.sha256]).sort();
 assert.equal(createHash('sha256').update(JSON.stringify(pairs)).digest('hex'),
   '9b9ee081e53e4b04ffc9e333b914047c40e0b1b89aebb92bc74a7bc6d9288f24');
+const urls = inventory.files.map(f=>f.url);
+assert.deepEqual(setup.audit.decoded.map(([url])=>url).sort(),urls.filter(u=>u.endsWith('.mp3')).sort());
+assert.deepEqual(Object.keys(setup.audit.images).sort(),urls.filter(u=>/\.(webp|png)$/.test(u)).sort());
 assert.equal(setup.audit.decoded.length,36);
 assert(setup.audit.decoded.every(([,seconds]) => seconds>0));
 assert.equal(Object.keys(setup.audit.images).length,57);
@@ -62,6 +66,9 @@ function measure(row) {
   assert(d.boardUnlock<=commit && commit<=m.complete);
   const intended = ['pawn','rook'].includes(name) ? 1900 : 3350;
   assert.equal(d.maxDelay,intended);
+  assert(d.frames.length && d.frames.every(f=>f[5]===1));
+  assert(d.smooth && d.threshold===200 && d.history===10);
+  assert(Math.abs(d.wallFinish-d.wallStart-(d.finish-d.start))<5,'Wall clock divergence');
   const raw = d.frames.map(f=>f[1]);
   const processed = d.frames.map(f=>f[2]);
   const pacing = d.frames.map((f,i)=>f[0]-(i ? d.frames[i-1][0] : d.start));
