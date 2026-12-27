@@ -25,7 +25,11 @@ export function inventory(root) {
     } else excluded.push(item);
   }
   assert.equal(files.length,97);
-  assert.equal(files.find(f=>f.url.endsWith('.js')).sha256,'f8c4215fda5aadf6fc92fbccf4a37ac054320c74f76e51a6468022fb681c9273');
+  // Pin every body, including the generated shell, independently of ignored dist/.
+  const pairs = files.map(f => [f.url, f.sha256]).sort();
+  const digest = createHash('sha256').update(JSON.stringify(pairs)).digest('hex');
+  assert.equal(digest, '9b9ee081e53e4b04ffc9e333b914047c40e0b1b89aebb92bc74a7bc6d9288f24',
+    'Unexpected build. Use a fresh, full fixture checkout.');
   return { revision, src:git('rev-parse','HEAD:src'), public:git('rev-parse','HEAD:public'),
     lock:hash('package-lock.json'), files, excluded };
 }
@@ -43,7 +47,10 @@ export async function prepare(root, files, launch) {
     if (!files.some(f=>f.url===req.url)) return res.writeHead(404).end();
     res.writeHead(200,{'Content-Type':types[req.url.split('.').at(-1)]}).end(readFileSync(root+'/dist'+req.url));
   });
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
   const origin = 'http://127.0.0.1:'+server.address().port;
   let context, result;
   try {
@@ -60,8 +67,8 @@ export async function prepare(root, files, launch) {
       return { populate:performance.now()-start, estimate:await navigator.storage.estimate() };
     },files.map(f=>f.url));
   } finally {
-    await context?.close();
-    await new Promise(resolve=>server.close(resolve));
+    try { await context?.close(); }
+    finally { await new Promise(resolve=>server.close(resolve)); }
   }
   await assert.rejects(fetch(origin),e=>e.cause?.code==='ECONNREFUSED');
   return { origin, refused:true, ...result };

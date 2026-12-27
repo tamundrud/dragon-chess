@@ -19,7 +19,6 @@ const cases = {
 };
 const [fixture,output,count='5',conditions='A',names=Object.keys(cases).join(',')] = process.argv.slice(2);
 const root=resolve(fixture), out=resolve(output), trials=Number(count);
-const { installProbe } = await import(root+'/scripts/performance/probe.mjs');
 const options={ executablePath:'/usr/bin/chromium',headless:true,viewport:{width:390,height:844},
   deviceScaleFactor:Number(process.env.DPR||2), isMobile:true,hasTouch:true,
   args:process.env.CANVAS==='1'?['--disable-webgl']:[] };
@@ -28,7 +27,9 @@ assert(conditions.split(',').every(c=>['A','B','C','light'].includes(c)));
 assert(names.split(',').every(n=>Object.hasOwn(cases,n)));
 mkdirSync(out);
 const save=(name,obj)=>writeFileSync(out+'/'+name+'.json',JSON.stringify(obj,null,2)+'\n');
+process.on('uncaughtExceptionMonitor', e => save('failure', { at:new Date(), error:e.stack }));
 const manifest=inventory(root);
+const { installProbe } = await import(root+'/scripts/performance/probe.mjs');
 save('inventory',manifest);
 const profile=mkdtempSync('/tmp/dragon-profile-');
 const launch=()=>chromium.launchPersistentContext(profile,options);
@@ -47,29 +48,38 @@ const cpu=()=>existsSync('/sys/fs/cgroup/cpu.stat')?readFileSync('/sys/fs/cgroup
 try {
   await context.setOffline(true);
   const first=context.pages()[0];
+  setup.errors=[];
+  watch(first,setup.errors);
   await first.goto(setup.origin);
   await first.locator('#new-game-btn').waitFor();
   setup.menu=await first.evaluate(()=>performance.now());
   setup.browser=context.browser().version();
   setup.audit=await first.evaluate(verify,manifest.files);
   assert.equal(setup.audit.decoded.length,36);
-  save('setup',setup);
   await first.close();
+  save('setup',setup);
+  assert.deepEqual(setup.errors,[]);
   for (let i=0;i<trials;i++) for (const name of names.split(',')) {
     const order=conditions.split(',');
     if (i%2) order.reverse();
     for (const condition of order) {
-      const page=await context.newPage();
       const row={name,condition,i,started:new Date(),errors:[],positions:[],cpuBefore:cpu()};
-      page.on('pageerror',e=>row.errors.push(e.message));
-      page.on('requestfailed',r=>row.errors.push([r.url(),r.failure()?.errorText]));
-      page.on('response',r=>{ if (!r.ok() || (!r.url().startsWith('blob:') && !r.fromServiceWorker())) row.errors.push([r.url(),r.status()]); });
-      try { await play(row,page); }
+      appendFileSync(out+'/started.jsonl',JSON.stringify({name,condition,i,started:row.started})+'\n');
+      let page;
+      try {
+        page=await context.newPage();
+        watch(page,row.errors);
+        await play(row,page);
+      }
       catch(e) { row.errors.push(e.message); }
       finally {
-        Object.assign(row,await page.evaluate(()=>({detail:window.detail,sample:window.sample})).catch(()=>({})));
+        if (page) {
+          const snapshot=await page.evaluate(()=>({detail:window.detail,sample:window.sample}))
+            .catch(e=>{ row.errors.push(e.message); });
+          Object.assign(row,snapshot);
+          await page.close().catch(e=>row.errors.push(e.message));
+        }
         row.cpuAfter=cpu();
-        await page.close();
         appendFileSync(out+'/rows.jsonl',JSON.stringify(row,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v)+'\n');
         console.log(i,name,condition,row.detail?.finish-row.detail?.start,row.errors);
         if (row.errors.length) process.exitCode=1;
@@ -77,6 +87,16 @@ try {
     }
   }
 } finally { await context.close(); }
+
+function watch(page,errors) {
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('requestfailed',r=>errors.push([r.url(),r.failure()?.errorText]));
+  page.on('response',r=>{
+    if (!r.ok() || (!r.url().startsWith('blob:') && !r.fromServiceWorker())) {
+      errors.push([r.url(),r.status()]);
+    }
+  });
+}
 
 async function play(row,page) {
   const {name,condition}=row;
