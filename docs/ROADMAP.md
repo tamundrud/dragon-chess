@@ -4,7 +4,7 @@
 
 The [O1 contract](plans/phase-8d-o1.md) governs the [original engineering plan](plans/offline-first.md). Earlier milestones below are historical.
 
-- **O1** Reproduce offline behavior and investigate timing. Stop for owner review.
+- **O1** [Reproduce offline behavior and investigate timing](reviews/phase-8d-o1/README.md). Stop for owner review.
 - **R1** Correct visibility listener growth independently.
 - **O2** Generate production inventory and installation metadata.
 - **O3** Implement offline storage and verified foreground preparation.

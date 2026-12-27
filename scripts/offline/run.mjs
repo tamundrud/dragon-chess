@@ -81,7 +81,9 @@ try {
         }
         row.cpuAfter=cpu();
         appendFileSync(out+'/rows.jsonl',JSON.stringify(row,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v)+'\n');
-        console.log(i,name,condition,row.detail?.finish-row.detail?.start,row.errors);
+        const tap=row.sample?.tap ?? row.detail?.tap;
+        const idle=row.sample?.complete ?? row.detail?.idle;
+        console.log(i,name,condition,{ tapToIdle:idle && tap ? idle-tap : null, errors:row.errors });
         if (row.errors.length) process.exitCode=1;
       }
     }
