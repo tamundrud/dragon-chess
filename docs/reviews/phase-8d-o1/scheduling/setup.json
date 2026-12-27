@@ -1,0 +1,403 @@
+{
+  "origin": "http://127.0.0.1:37189",
+  "refused": true,
+  "populate": 656.2999999999302,
+  "estimate": {
+    "quota": 5402311066,
+    "usage": 33601946,
+    "usageDetails": {
+      "caches": 33601792,
+      "serviceWorkerRegistrations": 154
+    }
+  },
+  "errors": [],
+  "menu": 598.4000000000233,
+  "browser": "154.0.8037.57",
+  "audit": {
+    "decoded": [
+      [
+        "/assets/audio/bubble.mp3",
+        0.48
+      ],
+      [
+        "/assets/audio/capture.mp3",
+        0.13
+      ],
+      [
+        "/assets/audio/check.mp3",
+        0.46
+      ],
+      [
+        "/assets/audio/chirp.mp3",
+        0.39
+      ],
+      [
+        "/assets/audio/dive.mp3",
+        0.26
+      ],
+      [
+        "/assets/audio/drill.mp3",
+        0.48
+      ],
+      [
+        "/assets/audio/drill_hit.mp3",
+        0.23
+      ],
+      [
+        "/assets/audio/firework_hit.mp3",
+        0.32
+      ],
+      [
+        "/assets/audio/flame.mp3",
+        0.75
+      ],
+      [
+        "/assets/audio/glider.mp3",
+        0.38
+      ],
+      [
+        "/assets/audio/glider_hit.mp3",
+        0.22
+      ],
+      [
+        "/assets/audio/harbor.mp3",
+        8
+      ],
+      [
+        "/assets/audio/hearth.mp3",
+        8
+      ],
+      [
+        "/assets/audio/ignite.mp3",
+        0.26
+      ],
+      [
+        "/assets/audio/inhale.mp3",
+        0.3
+      ],
+      [
+        "/assets/audio/killer_flame.mp3",
+        0.75
+      ],
+      [
+        "/assets/audio/light_hit.mp3",
+        0.18
+      ],
+      [
+        "/assets/audio/lyre.mp3",
+        16
+      ],
+      [
+        "/assets/audio/mate.mp3",
+        0.82
+      ],
+      [
+        "/assets/audio/menu.mp3",
+        0.19
+      ],
+      [
+        "/assets/audio/move.mp3",
+        0.12
+      ],
+      [
+        "/assets/audio/move_alt.mp3",
+        0.12
+      ],
+      [
+        "/assets/audio/pop_hit.mp3",
+        0.24
+      ],
+      [
+        "/assets/audio/pounce.mp3",
+        0.44
+      ],
+      [
+        "/assets/audio/pounce_hit.mp3",
+        0.2
+      ],
+      [
+        "/assets/audio/select.mp3",
+        0.08501133786848072
+      ],
+      [
+        "/assets/audio/select_alt.mp3",
+        0.08501133786848072
+      ],
+      [
+        "/assets/audio/shield.mp3",
+        0.48
+      ],
+      [
+        "/assets/audio/shield_hit.mp3",
+        0.43
+      ],
+      [
+        "/assets/audio/short_air.mp3",
+        0.12
+      ],
+      [
+        "/assets/audio/soot_hit.mp3",
+        0.3
+      ],
+      [
+        "/assets/audio/trill.mp3",
+        0.24
+      ],
+      [
+        "/assets/audio/undo.mp3",
+        0.10555555555555556
+      ],
+      [
+        "/assets/audio/victory.mp3",
+        1.68
+      ],
+      [
+        "/assets/audio/windwing.mp3",
+        0.22
+      ],
+      [
+        "/assets/audio/wing_hit.mp3",
+        0.2100453514739229
+      ]
+    ],
+    "images": {
+      "/art/batch4/common_or_garden-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch4/common_or_garden-ready.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch4/flamehuffer-action.webp": [
+        1254,
+        1254
+      ],
+      "/art/batch4/flamehuffer-ready.webp": [
+        1254,
+        1254
+      ],
+      "/art/batch4/hookfang-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch4/hookfang-ready.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch4/stoick-charge.webp": [
+        1374,
+        1145
+      ],
+      "/art/batch4/stoick-confused.webp": [
+        1374,
+        1145
+      ],
+      "/art/batch4/stoick-proud.webp": [
+        1374,
+        1145
+      ],
+      "/art/batch4/stoick-slip.webp": [
+        1374,
+        1145
+      ],
+      "/art/batch4/stoick-tumble.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/hairy_scary_librarian-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/hairy_scary_librarian-blue.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/hairy_scary_librarian-guard.webp": [
+        1312,
+        1199
+      ],
+      "/art/batch5/hairy_scary_librarian-proud.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/hairy_scary_librarian-ready.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/hairy_scary_librarian-red.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/mogadon-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/mogadon-proud.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/mogadon-ready.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/valhallarama-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch5/valhallarama-contact.webp": [
+        1312,
+        1199
+      ],
+      "/art/batch5/valhallarama-proud.webp": [
+        1330,
+        1182
+      ],
+      "/art/batch5/valhallarama-ready.webp": [
+        1312,
+        1199
+      ],
+      "/art/batch6/hooligan.webp": [
+        1536,
+        1024
+      ],
+      "/art/batch6/meathead.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/hiccup-action.webp": [
+        1312,
+        1199
+      ],
+      "/art/bishops/hiccup-glider.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/hiccup-proud.webp": [
+        1312,
+        1199
+      ],
+      "/art/bishops/hiccup-ready.webp": [
+        1312,
+        1199
+      ],
+      "/art/bishops/hiccup-release.webp": [
+        1312,
+        1199
+      ],
+      "/art/bishops/killer-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/killer-proud.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/killer-ready.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/thuggory-action.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/thuggory-proud.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/thuggory-ready.webp": [
+        1536,
+        1024
+      ],
+      "/art/bishops/toothless-action.webp": [
+        1374,
+        1145
+      ],
+      "/art/bishops/toothless-proud.webp": [
+        1374,
+        1145
+      ],
+      "/art/bishops/toothless-ready.webp": [
+        1374,
+        1145
+      ],
+      "/art/board-pieces/pieces.webp": [
+        720,
+        360
+      ],
+      "/art/environment/harbor-portrait.webp": [
+        461,
+        1024
+      ],
+      "/art/environment/harbor.webp": [
+        1440,
+        960
+      ],
+      "/art/environment/timber-table-portrait.webp": [
+        461,
+        1024
+      ],
+      "/art/environment/timber-table.webp": [
+        1440,
+        960
+      ],
+      "/art/fireworm/breath.webp": [
+        1254,
+        1254
+      ],
+      "/art/fireworm/cove.webp": [
+        1448,
+        1086
+      ],
+      "/art/fireworm/flamehuffer.webp": [
+        1254,
+        1254
+      ],
+      "/art/fireworm/proud.webp": [
+        1254,
+        1254
+      ],
+      "/art/fireworm/ready.webp": [
+        1254,
+        1254
+      ],
+      "/art/fireworm/rig.png": [
+        1536,
+        1024
+      ],
+      "/art/knights/driller_dragon.webp": [
+        2172,
+        724
+      ],
+      "/art/knights/hooligan.webp": [
+        1214,
+        1295
+      ],
+      "/art/knights/one_eye.webp": [
+        2172,
+        724
+      ],
+      "/art/knights/piffle-release.webp": [
+        1402,
+        1122
+      ],
+      "/art/knights/poisonous_piffleworm.webp": [
+        1881,
+        836
+      ],
+      "/art/knights/windwalker.webp": [
+        2167,
+        725
+      ]
+    },
+    "estimate": {
+      "quota": 5402311066,
+      "usage": 33601946,
+      "usageDetails": {
+        "caches": 33601792,
+        "serviceWorkerRegistrations": 154
+      }
+    },
+    "verified": 97
+  }
+}

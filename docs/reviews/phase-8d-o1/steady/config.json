@@ -1,0 +1,77 @@
+{
+  "started": "2026-12-27T18:54:37.514Z",
+  "options": {
+    "executablePath": "/usr/bin/chromium",
+    "headless": true,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true,
+    "args": []
+  },
+  "trials": 1,
+  "conditions": "steady",
+  "names": "pawn,oneEye,rooksArena",
+  "cases": {
+    "pawn": [
+      "e4 d5 exd5",
+      "pawn-hooligan",
+      "pawn-meathead"
+    ],
+    "rook": [
+      "g4 h5 g5 Rh6 gxh6",
+      "pawn-hooligan",
+      "batch4-common_or_garden-ready"
+    ],
+    "oneEye": [
+      "Nf3 e5 Nxe5",
+      "knight-one_eye",
+      "fireworm-raider"
+    ],
+    "wind": [
+      "Nc3 d5 Nxd5",
+      "knight-windwalker",
+      "fireworm-raider"
+    ],
+    "drillerArena": [
+      "a3 Nc6 d4 Nxd4",
+      "knight-driller_dragon",
+      "knight-hooligan",
+      "fireworm-cove"
+    ],
+    "piffle": [
+      "a3 Nf6 e4 Nxe4",
+      "knight-poisonous_piffleworm",
+      "knight-hooligan"
+    ],
+    "fireworm": [
+      "a4 b5 Ra3 b4 Rb3 h6 Rxb4",
+      "fireworm-ready",
+      "fireworm-raider"
+    ],
+    "rooksArena": [
+      "a4 a5 Ra3 Ra6 Rb3 Rb6 Rxb6",
+      "fireworm-ready",
+      "flamehuffer",
+      "fireworm-cove"
+    ]
+  },
+  "node": "v24.19.0",
+  "harness": "1976822ceb5dce44f092641a511757f75abc96d0",
+  "hashes": [
+    "0c1581c082f4c86c346e0cfe457cb4d2ac77fc1f66545f333f0f3cf9921e370e",
+    "e138ede24da634b62400ceaebb5b7d3c1f39ffbb89a7a97ce8d54909e478a91c",
+    "2049ec8aff635a22b8f1f925362913053a2f168d46a524fd74dc75ebeca776f1"
+  ],
+  "probe": "a1403dd2775ce97c0c2658ca4f7d83c9053ab00e5c631c33ee43dce515e74ce6",
+  "versions": {
+    "phaser": "3.90.0",
+    "vite": "6.4.3",
+    "chess.js": "1.4.0",
+    "@playwright/test": "1.54.1"
+  },
+  "quota": "200000 100000"
+}
