@@ -42,6 +42,15 @@ export function observe({ mode, policy, plies }) {
     return;
   }
   const loop=game.loop;
+  // Diagnostic only. Wait on real Phaser frames without modifying either clock.
+  window.afterCooldown = () => new Promise(resolve => {
+    const check = () => {
+      if (loop._coolDown > 0) return;
+      game.events.off('postrender',check);
+      resolve();
+    };
+    game.events.on('postrender',check);
+  });
   Object.assign(d,{frames:[], installs:[], commits:[], smooth:loop.smoothStep,
     threshold:loop._min, target:loop._target, history:loop.deltaSmoothingMax});
   game.textures.on('addtexture',key=>d.installs.push([key,now()]));

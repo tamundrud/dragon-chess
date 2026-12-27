@@ -23,7 +23,7 @@ const options={ executablePath:'/usr/bin/chromium',headless:true,viewport:{width
   deviceScaleFactor:Number(process.env.DPR||2), isMobile:true,hasTouch:true,
   args:process.env.CANVAS==='1'?['--disable-webgl']:[] };
 assert(Number.isInteger(trials) && trials>0);
-assert(conditions.split(',').every(c=>['A','B','C','light'].includes(c)));
+assert(conditions.split(',').every(c=>['A','B','C','light','steady'].includes(c)));
 assert(names.split(',').every(n=>Object.hasOwn(cases,n)));
 mkdirSync(out);
 const save=(name,obj)=>writeFileSync(out+'/'+name+'.json',JSON.stringify(obj,null,2)+'\n');
@@ -102,7 +102,7 @@ async function play(row,page) {
   const {name,condition}=row;
   const [line,...textures]=cases[name], moves=line.split(' '), plies=moves.length;
   const mode=condition==='light'?'light':'full';
-  const policy=mode==='light'?'A':condition;
+  const policy=['B','C'].includes(condition) ? condition : 'A';
   await page.addInitScript(attackPresentation=>{
     const key='dragon_chess_settings_v1';
     localStorage[key]=JSON.stringify({...JSON.parse(localStorage[key]),attackPresentation});
@@ -114,6 +114,9 @@ async function play(row,page) {
   await page.tap('#new-game-btn');
   await page.waitForSelector('#game-ui[data-game-ready="true"]',{state:'attached'});
   await page.evaluate(observe,{mode,policy,plies});
+  if (condition==='steady') {
+    await page.waitForFunction(()=>window.afterCooldown().then(()=>true));
+  }
   const box=await page.locator('#phaser-container canvas').boundingBox();
   const size=Math.floor(Math.min(box.width*.94,box.height*.94,640)/8);
   const tap=s=>page.touchscreen.tap(box.x+box.width/2+size*(s.charCodeAt(0)-100.5),
