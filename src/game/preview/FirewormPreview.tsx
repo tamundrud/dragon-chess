@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
+import { VisibilityGame } from '../VisibilityGame';
 import { BoardScene } from '../scenes/BoardScene';
 import { boardCharacterIds } from '../characters/boardPieceArt';
 import { FirewormPresenter } from '../animation/FirewormPresenter';
@@ -97,7 +98,7 @@ export default function FirewormPreview() {
         if(!disposed){setReady(true);replay.current();}
       }
     }
-    const game = new Phaser.Game({type:Phaser.AUTO,parent:host.current!,width:800,height:600,
+    const game = new VisibilityGame({type:Phaser.AUTO,parent:host.current!,width:800,height:600,
       backgroundColor:'#080808',scale:{mode:Phaser.Scale.RESIZE},scene:[ProofBoard,ProofScene]});
     const observer = new ResizeObserver(([entry])=>{
       const {width,height}=entry.contentRect;if(width>0&&height>0)game.scale.resize(width,height);

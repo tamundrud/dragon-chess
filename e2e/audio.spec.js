@@ -148,3 +148,33 @@ test('a late move sample stays silent while the move commits', async ({ page }) 
   await expect.poll(() => events(page, 'decode', 'move')).toBe(1);
   expect(await events(page, 'start', 'move')).toBe(0);
 });
+
+test('backgrounding stops ambience and foregrounding restores one loop', async ({ page }) => {
+  await observeAudio(page);
+  await page.addInitScript(() => localStorage.setItem('dragon_chess_settings_v1', JSON.stringify({ ambienceEnabled: true })));
+  await openGame(page, { pausedClock: true });
+  await expect.poll(() => events(page, 'start', 'hearth')).toBe(1);
+
+  // Playwright emulates a focused page even when another tab is in front.
+  const visibility = hidden => page.evaluate(value => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value });
+    document.dispatchEvent(new Event('visibilitychange'));
+    if (!value) delete document.hidden;
+  }, hidden);
+
+  for (let i = 1; i <= 2; i++) {
+    await visibility(true);
+    expect(await events(page, 'stop', 'hearth')).toBe(i);
+    expect(await events(page, 'start', 'hearth')).toBe(i);
+    await visibility(false);
+    await expect.poll(() => events(page, 'start', 'hearth')).toBe(i + 1);
+  }
+  const harbor = await events(page, 'start', 'harbor');
+  await activate(page.locator('#back-menu-btn'));
+  await expect.poll(() => events(page, 'stop', 'hearth')).toBe(3);
+  await expect.poll(() => events(page, 'start', 'harbor')).toBe(harbor + 1);
+  await visibility(true);
+  await visibility(false);
+  await expect.poll(() => events(page, 'start', 'harbor')).toBe(harbor + 2);
+  expect(await events(page, 'start', 'hearth')).toBe(3);
+});
