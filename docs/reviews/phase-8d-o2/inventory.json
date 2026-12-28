@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "releaseId": "0628e872d5655d1a85344a308a6fb560b0b77209ef96397314ad9b5e8f8c7b5e",
+  "totalBytes": 34331174,
+  "resources": [
+    {
+      "url": "/art/batch4/common_or_garden-action.webp",
+      "category": "battle",
+      "bytes": 440444,
+      "sha256": "322168a4ee84510147f6c7c274cdfb2495413763176cd5a7f9494a24f92d518e"
+    },
+    {
+      "url": "/art/batch4/common_or_garden-ready.webp",
+      "category": "battle",
+      "bytes": 412616,
+      "sha256": "d6e62ce820e0bb24d07c857493d54776f77db42245c9985390e022cd85940982"
+    },
+    {
+      "url": "/art/batch4/flamehuffer-action.webp",
+      "category": "battle",
+      "bytes": 311264,
+      "sha256": "46f8f4869156d033435f039b6fe84ef90134a382628b8651d03d0b3360b57709"
+    },
+    {
+      "url": "/art/batch4/flamehuffer-ready.webp",
+      "category": "battle",
+      "bytes": 360054,
+      "sha256": "cf468f6ae7e666dfebb794aa212db06c4a8999a3e482f0c800d0620e795cd33b"
+    },
+    {
+      "url": "/art/batch4/hookfang-action.webp",
+      "category": "battle",
+      "bytes": 419586,
+      "sha256": "c6da69168ade0bc03d2cc251dceebcddab34e86ce44888c03e34da92e5ca3b55"
+    },
+    {
+      "url": "/art/batch4/hookfang-ready.webp",
+      "category": "battle",
+      "bytes": 390184,
+      "sha256": "e64f9ee7a61bf7c56c98676ef698965673038757e7f54424822078603ecc49bc"
+    },
+    {
+      "url": "/art/batch4/stoick-charge.webp",
+      "category": "battle",
+      "bytes": 212374,
+      "sha256": "f6ab59b3a124eadbffca596d605ca3212cc17f41d256142509e51bf07d3b582d"
+    },
+    {
+      "url": "/art/batch4/stoick-confused.webp",
+      "category": "battle",
+      "bytes": 211104,
+      "sha256": "330a4099268884913f1e49b8d16203c93ba9a5cb6fc616f103405baaf359e8d1"
+    },
+    {
+      "url": "/art/batch4/stoick-proud.webp",
+      "category": "battle",
+      "bytes": 170326,
+      "sha256": "f9596865f4c1511e64065983064412176a67779f545eefa7765888125a82acb3"
+    },
+    {
+      "url": "/art/batch4/stoick-slip.webp",
+      "category": "battle",
+      "bytes": 231130,
+      "sha256": "6733042570e55fd2594497f12b66b2b440bae60b1d01fb3625f4af1c1c634574"
+    },
+    {
+      "url": "/art/batch4/stoick-tumble.webp",
+      "category": "battle",
+      "bytes": 248368,
+      "sha256": "1aff12e00eff803d2817d8c4e3d16b8d4d3d7260e6d74de69a17e4a6ed2730f9"
+    },
+    {
+      "url": "/art/batch5/hairy_scary_librarian-action.webp",
+      "category": "battle",
+      "bytes": 279516,
+      "sha256": "d81802d7e88c308257af24033b6619e2e2984ceaee09531d59ddbcce68fda6cb"
+    },
+    {
+      "url": "/art/batch5/hairy_scary_librarian-blue.webp",
+      "category": "battle",
+      "bytes": 269016,
+      "sha256": "0d82c61d887602cc3d696c531b0f594dd356a33c42b0a050e08c15a8ac810bd9"
+    },
+    {
+      "url": "/art/batch5/hairy_scary_librarian-guard.webp",
+      "category": "battle",
+      "bytes": 294892,
+      "sha256": "934dc1d68704c69b63f487050b2fec561a4374442d5cebb9d550d77cb3179e93"
+    },
+    {
+      "url": "/art/batch5/hairy_scary_librarian-proud.webp",
+      "category": "battle",
+      "bytes": 248686,
+      "sha256": "89c08a94b7e5bd4a341220a1afc4f0a41c12bd57782891c0d8dddd9e2bfb94ce"
+    },
+    {
+      "url": "/art/batch5/hairy_scary_librarian-ready.webp",
+      "category": "battle",
+      "bytes": 282676,
+      "sha256": "928a3b290323de326acadceeda17c4a5f785811937ff6f8a53ad1eb7f4364c47"
+    },
+    {
+      "url": "/art/batch5/hairy_scary_librarian-red.webp",
+      "category": "battle",
+      "bytes": 332008,
+      "sha256": "bf82f38500881d5532d5f3943e54427abcdc610233b0d0f27108ac82153a666d"
+    },
+    {
+      "url": "/art/batch5/mogadon-action.webp",
+      "category": "battle",
+      "bytes": 377820,
+      "sha256": "48eacef3a9064cdc1449493e153bbe7d86f70a3008e258c542417c913d9d434b"
+    },
+    {
+      "url": "/art/batch5/mogadon-proud.webp",
+      "category": "battle",
+      "bytes": 312882,
+      "sha256": "031fced705612c07f89641d74e4bdcb834ecdf6eb386628e1fdd12e01f1f72b0"
+    },
+    {
+      "url": "/art/batch5/mogadon-ready.webp",
+      "category": "battle",
+      "bytes": 349696,
+      "sha256": "861c02e2826026d0189278002b4c80f18787d802b047a7b30186adf08f4aa792"
+    },
+    {
+      "url": "/art/batch5/valhallarama-action.webp",
+      "category": "battle",
+      "bytes": 333578,
+      "sha256": "d34eae6aed4bfe54500ff6a3224a4fc980599b581f6a5197689d456a0d8f087f"
+    },
+    {
+      "url": "/art/batch5/valhallarama-contact.webp",
+      "category": "battle",
+      "bytes": 371772,
+      "sha256": "1f5b7b459a2f34b6e11011b1858da78898ed389e24d9f2977aa6ae2f438478cd"
+    },
+    {
+      "url": "/art/batch5/valhallarama-proud.webp",
+      "category": "battle",
+      "bytes": 358646,
+      "sha256": "3b2ea4b0a26bd6dde4798a43bc778f46e8e70fc05d05b11253fe44a1b4c64231"
+    },
+    {
+      "url": "/art/batch5/valhallarama-ready.webp",
+      "category": "battle",
+      "bytes": 410352,
+      "sha256": "52db1c2a91901959fdfc2328d3b0bfff8c71429ff4ffc931fcf29078c728d10b"
+    },
+    {
+      "url": "/art/batch6/hooligan.webp",
+      "category": "battle",
+      "bytes": 323656,
+      "sha256": "8f2ba96d50c4a019b896ccfcfeea417ef43f7e0e34ea7d97f5534e3b5f040d2b"
+    },
+    {
+      "url": "/art/batch6/meathead.webp",
+      "category": "battle",
+      "bytes": 265222,
+      "sha256": "1e3e213e08d53a1d567782b5d965a53daf6bd8a1ae6aec1b09ef7213a872980e"
+    },
+    {
+      "url": "/art/bishops/hiccup-action.webp",
+      "category": "battle",
+      "bytes": 214210,
+      "sha256": "e4aba885502ec1b11ded334d0a37a8438c5c65872de12119a0c3161d6181b0be"
+    },
+    {
+      "url": "/art/bishops/hiccup-glider.webp",
+      "category": "battle",
+      "bytes": 123574,
+      "sha256": "0b07fef3ca8def6a4711cc2bb86c6206d123c03e512c6a1981512ded017d1e5d"
+    },
+    {
+      "url": "/art/bishops/hiccup-proud.webp",
+      "category": "battle",
+      "bytes": 213160,
+      "sha256": "b7d3765e3f1fd9971c4a7eda86c07b84194c8ae913ec7250933c76a473cd7d6a"
+    },
+    {
+      "url": "/art/bishops/hiccup-ready.webp",
+      "category": "battle",
+      "bytes": 228854,
+      "sha256": "d629aa0fb0ff63f28434ca7fcdd9c8bcb8da45716b591de9d25c3f2b77fec534"
+    },
+    {
+      "url": "/art/bishops/hiccup-release.webp",
+      "category": "battle",
+      "bytes": 189664,
+      "sha256": "6264e483d478daaf2bde0ffe0a1b317f1ad9db3461611ad937a974f96dbf089f"
+    },
+    {
+      "url": "/art/bishops/killer-action.webp",
+      "category": "battle",
+      "bytes": 313930,
+      "sha256": "6bddfffa6c7da192edd14f2205da6595c7bc5a534e7c94978c67508d00f635cd"
+    },
+    {
+      "url": "/art/bishops/killer-proud.webp",
+      "category": "battle",
+      "bytes": 266500,
+      "sha256": "034edb1a27fdb3c98ca5a866acd50c06190eb80969ba0ecf5065ff7a88b2452b"
+    },
+    {
+      "url": "/art/bishops/killer-ready.webp",
+      "category": "battle",
+      "bytes": 297468,
+      "sha256": "30e016a71407df26d19cc382ddd2a55fd8d5d11e8fb1323d900f1643f9c99da7"
+    },
+    {
+      "url": "/art/bishops/thuggory-action.webp",
+      "category": "battle",
+      "bytes": 340920,
+      "sha256": "2c48f6b599fed7fed1d9ffbb24d439ae6062cd476e91e798fc16805855eaaaf5"
+    },
+    {
+      "url": "/art/bishops/thuggory-proud.webp",
+      "category": "battle",
+      "bytes": 244756,
+      "sha256": "6dfa1433326436bdc27685ecb94244ff7bac22887c23f38fb412800a83fcc872"
+    },
+    {
+      "url": "/art/bishops/thuggory-ready.webp",
+      "category": "battle",
+      "bytes": 242846,
+      "sha256": "62b591549b5551abf53790d42a059fa5fcf8ab77a2aa4342450ae860ad9516b0"
+    },
+    {
+      "url": "/art/bishops/toothless-action.webp",
+      "category": "battle",
+      "bytes": 280806,
+      "sha256": "d88c5dc0dedc209ca9451dc21d6355972b5a4b2ce6b29c18ae21cb41d2848ea5"
+    },
+    {
+      "url": "/art/bishops/toothless-proud.webp",
+      "category": "battle",
+      "bytes": 243116,
+      "sha256": "91ee30a8c0d25f6fe5c38ad11bfbe54c8249d338660d51dfdd4526382516fe67"
+    },
+    {
+      "url": "/art/bishops/toothless-ready.webp",
+      "category": "battle",
+      "bytes": 277686,
+      "sha256": "4d6621a68b88b3e50d001e931cedb93719ee111e4747519f5d5918b8f0a45061"
+    },
+    {
+      "url": "/art/board-pieces/pieces.json",
+      "category": "board",
+      "bytes": 2233,
+      "sha256": "a64a37a44d4a4e830e1e74ba809a0faf5adc7fb58ba2c0ae1835cbaf3a6ef3db"
+    },
+    {
+      "url": "/art/board-pieces/pieces.webp",
+      "category": "board",
+      "bytes": 221984,
+      "sha256": "21f8d172ab479092bc8723ea2f208a5c54e0f90972041c00317607bd0af5e50c"
+    },
+    {
+      "url": "/art/environment/harbor-portrait.webp",
+      "category": "environment",
+      "bytes": 136614,
+      "sha256": "c5b14d613dd5c6489357266443377556e3ea4ffb810dba957fec129d9ced8739"
+    },
+    {
+      "url": "/art/environment/harbor.webp",
+      "category": "environment",
+      "bytes": 329358,
+      "sha256": "dd2e1d23e6f58d02a895094654300c379a6510e2226d23c34f03ef1f7137d628"
+    },
+    {
+      "url": "/art/environment/timber-table-portrait.webp",
+      "category": "environment",
+      "bytes": 103430,
+      "sha256": "658c868ee7d5ee7ad0ff976e958a94ff4091387d3c3b6c850fbeb4c5391e4bb0"
+    },
+    {
+      "url": "/art/environment/timber-table.webp",
+      "category": "environment",
+      "bytes": 281308,
+      "sha256": "3531ebf9fed902c16780e46918d3077e3e3c3c1087425a9e364294450bdc373c"
+    },
+    {
+      "url": "/art/fireworm/breath.webp",
+      "category": "battle",
+      "bytes": 1493410,
+      "sha256": "af3432193e6ebccdac1da85009d1945bafd22f7fe8ba642f27d85f11d25a6137"
+    },
+    {
+      "url": "/art/fireworm/cove.webp",
+      "category": "battle",
+      "bytes": 2163952,
+      "sha256": "670bfbf1ca772eccdd031f210b1ad1cc31158530f3ec0e5c5bec2764b8f2a6be"
+    },
+    {
+      "url": "/art/fireworm/flamehuffer.webp",
+      "category": "battle",
+      "bytes": 1577678,
+      "sha256": "84d4d01f6732e7e4b0940dae3841c482721623adbaae6ba5c047daa6cc4ed907"
+    },
+    {
+      "url": "/art/fireworm/proud.webp",
+      "category": "battle",
+      "bytes": 1392112,
+      "sha256": "d0fa87c945cb5d1733eb674cef88cd0e4e401f8ad4beeb0b13af55204afaf2b8"
+    },
+    {
+      "url": "/art/fireworm/ready.webp",
+      "category": "battle",
+      "bytes": 1503278,
+      "sha256": "15012aaa67f80f1ab9c6d2eff45cca9317d2a4718bdc590a11beba5120cb8198"
+    },
+    {
+      "url": "/art/fireworm/rig.png",
+      "category": "battle",
+      "bytes": 2600996,
+      "sha256": "46d5c87ede2fe744a12aeecc9a3e7d382c712d2feb1e14e6381183d7788a72b7"
+    },
+    {
+      "url": "/art/knights/driller_dragon.webp",
+      "category": "battle",
+      "bytes": 1524896,
+      "sha256": "43d0806ee52c5a2303899150e58a1caabeaa17c98c812e162aaea5bede9ec14c"
+    },
+    {
+      "url": "/art/knights/hooligan.webp",
+      "category": "battle",
+      "bytes": 1512562,
+      "sha256": "503a6e7547ebc4cc80b9fedf47ecd75d2c5b2f2375163c520405199c65586a36"
+    },
+    {
+      "url": "/art/knights/one_eye.webp",
+      "category": "battle",
+      "bytes": 1347718,
+      "sha256": "93dc690fc93b5d2745b12e71a5659664fbd0fd7f06f0af9f043b14d05d96028c"
+    },
+    {
+      "url": "/art/knights/piffle-release.webp",
+      "category": "battle",
+      "bytes": 946028,
+      "sha256": "016ad0d09b838d81de67c30a23e39167c1541190f7265b96fa0702a36db3cbfe"
+    },
+    {
+      "url": "/art/knights/poisonous_piffleworm.webp",
+      "category": "battle",
+      "bytes": 1059778,
+      "sha256": "7ca7e517c24faa0368a3947fc16bdf161b481f19e8a93ad8251ced9ee3bc3d08"
+    },
+    {
+      "url": "/art/knights/windwalker.webp",
+      "category": "battle",
+      "bytes": 1392616,
+      "sha256": "a8424b5fe0777d2a4e2698ca38626e46fea0c6019793ed52895c7dafa5359c8c"
+    },
+    {
+      "url": "/assets/audio/bubble.mp3",
+      "category": "audio",
+      "bytes": 4431,
+      "sha256": "184d67032ed9d9690bc1fb35b9b885ae2ca25c1528dfbe4c9cd3b2d1ccc037dd"
+    },
+    {
+      "url": "/assets/audio/capture.mp3",
+      "category": "audio",
+      "bytes": 1505,
+      "sha256": "51ffe629d0817505279a03fed0f7a11bee99cb0846d5c9f4a9703b4a56f9d446"
+    },
+    {
+      "url": "/assets/audio/check.mp3",
+      "category": "audio",
+      "bytes": 4222,
+      "sha256": "596bdec8b55d2957884658251d59a299c13dc8bd043896fe82b06dbb5738f578"
+    },
+    {
+      "url": "/assets/audio/chirp.mp3",
+      "category": "audio",
+      "bytes": 3595,
+      "sha256": "904106bd503f37ec9bdc842dd2047f502e590e2b1027ad6c598e3c2cc6dd06e2"
+    },
+    {
+      "url": "/assets/audio/dive.mp3",
+      "category": "audio",
+      "bytes": 2550,
+      "sha256": "a8b32f471aac7b8d6e91e1a2f7b45b3dffad93fc54ecf0106d35670c790594e8"
+    },
+    {
+      "url": "/assets/audio/drill.mp3",
+      "category": "audio",
+      "bytes": 4431,
+      "sha256": "4b5af340fe053cc10d5631f731f566a8a28dc190d78b00c9cc337072f497972b"
+    },
+    {
+      "url": "/assets/audio/drill_hit.mp3",
+      "category": "audio",
+      "bytes": 2341,
+      "sha256": "f002cb4a890b2dce0627cc7f59967f7537fe0854c4aaa530fce80f8a6caf9459"
+    },
+    {
+      "url": "/assets/audio/firework_hit.mp3",
+      "category": "audio",
+      "bytes": 3177,
+      "sha256": "c42db7ece7adc5dfc0f8dc90e40faeda3f579dcc61c1a5fe6f2ddc88dfd24cc2"
+    },
+    {
+      "url": "/assets/audio/flame.mp3",
+      "category": "audio",
+      "bytes": 6521,
+      "sha256": "eef39373bd847a88d73d5ca524415c603e689d4403d3bd12e7ce8b111c78bbf5"
+    },
+    {
+      "url": "/assets/audio/glider.mp3",
+      "category": "audio",
+      "bytes": 3595,
+      "sha256": "87440a72aa185c5ebe527d35437ed5d013113b9cb1e7f7ed7a2e84a4ef750f12"
+    },
+    {
+      "url": "/assets/audio/glider_hit.mp3",
+      "category": "audio",
+      "bytes": 2341,
+      "sha256": "29a589241e51eb7d166ba266e499c6566c2bda13ba2d70f18f96f79992662de9"
+    },
+    {
+      "url": "/assets/audio/harbor.mp3",
+      "category": "audio",
+      "bytes": 64617,
+      "sha256": "a0fcb7d2f242bff5af4d6f27c72b9c2d1c674053b250936f7e35ddaad401a20d"
+    },
+    {
+      "url": "/assets/audio/hearth.mp3",
+      "category": "audio",
+      "bytes": 64617,
+      "sha256": "faa41863630f6d284def8d6674496164a78e8356791dc02e3832276a662b18d8"
+    },
+    {
+      "url": "/assets/audio/ignite.mp3",
+      "category": "audio",
+      "bytes": 2550,
+      "sha256": "7d18ade5fd6606498696154439fae71d38fdc95bffdfd6c52aa3c69e97a87c01"
+    },
+    {
+      "url": "/assets/audio/inhale.mp3",
+      "category": "audio",
+      "bytes": 2968,
+      "sha256": "d48e383e87a4184baeaae76affbc705c220c708935a81ee1c6c0f77759bf6c5e"
+    },
+    {
+      "url": "/assets/audio/killer_flame.mp3",
+      "category": "audio",
+      "bytes": 6521,
+      "sha256": "433beeffa3e6c151aa0d19b3ab5c37dcf10ed4920962ea1aea5e46ce9b5c5d6a"
+    },
+    {
+      "url": "/assets/audio/light_hit.mp3",
+      "category": "audio",
+      "bytes": 1923,
+      "sha256": "01f06fe8f3e233f0e3bc50899eedcddee8b835c39d31319bc69e6bd1d1ff879c"
+    },
+    {
+      "url": "/assets/audio/lyre.mp3",
+      "category": "audio",
+      "bytes": 128565,
+      "sha256": "7ac84f1473496eae355624a1159d05fac750f5c57acf36f97cc376ac948a124c"
+    },
+    {
+      "url": "/assets/audio/mate.mp3",
+      "category": "audio",
+      "bytes": 7148,
+      "sha256": "3fb18fadf426a538a2679d59454807581cb31495f63d9b753072aed37ca9299a"
+    },
+    {
+      "url": "/assets/audio/menu.mp3",
+      "category": "audio",
+      "bytes": 2132,
+      "sha256": "9045df894243f9f51b13e353ad38228a0275be6fc51996541ad525c72a389b81"
+    },
+    {
+      "url": "/assets/audio/move.mp3",
+      "category": "audio",
+      "bytes": 1505,
+      "sha256": "f6bf8db4db598a2c8f0883ece4b6c2d6092bd67e956c1d6b9d4a0701bbb25ec8"
+    },
+    {
+      "url": "/assets/audio/move_alt.mp3",
+      "category": "audio",
+      "bytes": 1505,
+      "sha256": "79f3737d688509136aa56280121799696ffd8f1e1dc3ab39d136b221bfa683fb"
+    },
+    {
+      "url": "/assets/audio/pop_hit.mp3",
+      "category": "audio",
+      "bytes": 2550,
+      "sha256": "51ad4b6a96d21ced3ebe74935fbe40d8f008934b670c312d500cda14ad492b6e"
+    },
+    {
+      "url": "/assets/audio/pounce.mp3",
+      "category": "audio",
+      "bytes": 4013,
+      "sha256": "e8682da1c4b25ffbd68ed8944e8cd5b73554991e80536fdfdacea2a09c645e2b"
+    },
+    {
+      "url": "/assets/audio/pounce_hit.mp3",
+      "category": "audio",
+      "bytes": 2132,
+      "sha256": "c415b0b95ed4f631df2fa350dd826673048d848052da3751cb1a2cc6c0ec2f83"
+    },
+    {
+      "url": "/assets/audio/select.mp3",
+      "category": "audio",
+      "bytes": 1296,
+      "sha256": "dc04b0510562ad8c0d64375444df0cbfc1556fc8bcec99edb6a677411db15906"
+    },
+    {
+      "url": "/assets/audio/select_alt.mp3",
+      "category": "audio",
+      "bytes": 1296,
+      "sha256": "968b1f37a88a01905d4ce79014af33f0f790da8bad10d25eac07439ebb3881f6"
+    },
+    {
+      "url": "/assets/audio/shield.mp3",
+      "category": "audio",
+      "bytes": 4431,
+      "sha256": "6f954f0a9ba71a1747172e1ce72f68be5332cd63dd66f29c458a4954f0d10f63"
+    },
+    {
+      "url": "/assets/audio/shield_hit.mp3",
+      "category": "audio",
+      "bytes": 4013,
+      "sha256": "d2e1405f30f892a1b44d7002dedeec359895855cb340ef0c819cec96c20ae0a9"
+    },
+    {
+      "url": "/assets/audio/short_air.mp3",
+      "category": "audio",
+      "bytes": 1505,
+      "sha256": "ff1fcb80dac870830f25f93e80d497819326dc525306ddf8b7397b264d14e24f"
+    },
+    {
+      "url": "/assets/audio/soot_hit.mp3",
+      "category": "audio",
+      "bytes": 2968,
+      "sha256": "599b98f9e5fa56915a0c39c4729f41aecf00bc1b87e1a8125a6be090b1bdf6fc"
+    },
+    {
+      "url": "/assets/audio/trill.mp3",
+      "category": "audio",
+      "bytes": 2550,
+      "sha256": "125019787c629cc88551d59de5edd9d843c66bf752cc160c7361150e1658245a"
+    },
+    {
+      "url": "/assets/audio/undo.mp3",
+      "category": "audio",
+      "bytes": 1505,
+      "sha256": "5872e26f5cafe3087c058e14b4198488b8700fbdc903f3c1c178d6829d273d01"
+    },
+    {
+      "url": "/assets/audio/victory.mp3",
+      "category": "audio",
+      "bytes": 14044,
+      "sha256": "11b1e36d820d056c021ca69264d85b6672e41d5275f1b50a431ae65303700ab2"
+    },
+    {
+      "url": "/assets/audio/windwing.mp3",
+      "category": "audio",
+      "bytes": 2341,
+      "sha256": "7d8b470f2d2938cc020a51b71dd5e1fe95a38db64139ed166f0965240a88d9dc"
+    },
+    {
+      "url": "/assets/audio/wing_hit.mp3",
+      "category": "audio",
+      "bytes": 2341,
+      "sha256": "a2e5fbb5aef6d1ddc69c918c4a687e664c47ff86d962a7d9614b8e64e786a7eb"
+    },
+    {
+      "url": "/assets/index-COSLBuij.js",
+      "category": "shell",
+      "bytes": 1844951,
+      "sha256": "1bde41cc4f9a98174f69549f4a43eca024208c7e54861761c79e8c926aeef3e7"
+    },
+    {
+      "url": "/assets/index-CmBoQSd-.css",
+      "category": "shell",
+      "bytes": 25914,
+      "sha256": "16ba690437b4f436a4b70a77a061a29b72b12ad97f80877a8e1dc03fdbdb0365"
+    },
+    {
+      "url": "/icons/192.png",
+      "category": "icon",
+      "bytes": 70065,
+      "sha256": "409650dcebb2920dfde5b70620457ec9f7d439b49e6f7e9aa5132a4c26752ba8"
+    },
+    {
+      "url": "/icons/512.png",
+      "category": "icon",
+      "bytes": 450297,
+      "sha256": "01023d2e8d6c5fb2bfc1565c0c308df876a8e3054c061e6e5ea9a4f488d68303"
+    },
+    {
+      "url": "/icons/apple.png",
+      "category": "icon",
+      "bytes": 61922,
+      "sha256": "5ae8b7eebc9aa83da690583d97ce2617364558be3a3dad9441b0d86adf8bc1f5"
+    },
+    {
+      "url": "/icons/maskable.png",
+      "category": "icon",
+      "bytes": 221544,
+      "sha256": "da427c38629411568253c4f3b899cb69dda3986f50e1818e18f5e029363aba6c"
+    },
+    {
+      "url": "/index.html",
+      "category": "shell",
+      "bytes": 926,
+      "sha256": "f1a52eee7157925da16f8e33500440318597a9b78e4dd36be375cbb0778ca17a"
+    },
+    {
+      "url": "/manifest.webmanifest",
+      "category": "manifest",
+      "bytes": 501,
+      "sha256": "02ce0d2824d8d5f724768afee3f917817edeaea011f73f22385972d5c41fe5a2"
+    }
+  ]
+}

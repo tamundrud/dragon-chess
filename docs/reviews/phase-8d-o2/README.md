@@ -1,12 +1,30 @@
 # O2 — Production package and icon review
 
-**Release on hold.** This draft uses C as a test fixture pending owner approval. The artwork is original, generated for this review. Open the large source images to compare details.
+**The owner approved [Concept A, the dragon knight](A.png). Release remains on hold.** The 1254 px original is unchanged. The [original comparison](phone.png), [shield](B.png) and [dragon with rook](C.png) stay in the review archive.
 
-[A · Dragon knight](A.png)　 [B · Viking shield](B.png)　 [C · Dragon and rook](C.png)
+![Production dragon knight icons under circular and rounded-square masks at 48 and 60 CSS pixels](approved.png)
 
-![Circular and rounded-square browser previews at 48 and 60 CSS pixels](phone.png)
+The standard [192 px](../../../public/icons/192.png) and [512 px](../../../public/icons/512.png) exports and the [180 px Apple touch icon](../../../public/icons/apple.png) use the full illustration. The [512 px maskable export](../../../public/icons/maskable.png) centers a 344 px copy over an extension of the gold background so the horns and pedestal fit within the central 80% safe circle. All four PNGs are opaque RGB with square corners. The Chromium previews above use the packaged files. Physical home-screen appearance still needs device review.
 
-The separate maskable export reduces the subject to protect the face and chess piece under circular cropping. No corners are baked into the PNGs. Physical home-screen appearance remains for device review.
+To regenerate the exports from the repository root, run `bash scripts/export-icons.sh` with ImageMagick 7.1.1-43 Q16. The build uses the committed PNGs and requires no image tool. The approved source SHA-256 is `d7e0e3c89b3f1b225a3bbf11463d4502f464be1cf6b6a84863da191551331b4a`.
+
+## O2 installation measurements
+
+The [inventory snapshot](inventory.json) records the production build with the approved artwork. The build generates dist/inventory.json independently from current inputs.
+
+| Component | Files | Bytes |
+|---|---:|---:|
+| Gameplay, unchanged from O1 | 94 | 31,655,054 |
+| Application shell | 3 | 1,871,791 |
+| Manifest | 1 | 501 |
+| Dragon knight exports | 4 | 803,828 |
+| **Inventory entries** | **102** | **34,331,174** |
+| Inventory descriptor | 1 | 19,701 |
+| **Complete installation** | **103** | **34,350,875** |
+
+This adds 821,842 bytes to O1 including the descriptor and saves 51,612 bytes over the provisional package. Estimated transfer is 32,919,379 bytes at gzip level 6 or 32,916,456 at level 9.
+
+Release ID `0628e872d5655d1a85344a308a6fb560b0b77209ef96397314ad9b5e8f8c7b5e`
 
 ## Reproduce
 
@@ -18,6 +36,7 @@ npm run build
 cp dist/inventory.json /tmp/o2-inventory.json
 npm run build
 cmp /tmp/o2-inventory.json dist/inventory.json
+cmp docs/reviews/phase-8d-o2/inventory.json dist/inventory.json
 node scripts/verify-package.mjs
 npm run preview
 ```
