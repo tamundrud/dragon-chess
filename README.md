@@ -53,7 +53,7 @@ Run from the repository root. If those files are absent, use the ordinary setup 
 - Standard chess through `ChessGameController` and `chess.js`: legal moves, captures, castling, en passant, promotion, check, checkmate, supported draw conditions, Undo, and Restart.
 - Local two-player play with touch/mouse input, move highlighting, promotion selection, menus, and persistent preferences.
 - Capture lifecycle: `idle -> preparing -> attacking -> impact -> recovering -> completing -> idle`, input locking, Skip, animation enable/disable, Normal/Fast/Instant speed, and reduced motion.
-- Illustrated Fireworm capture for the starting a1 rook, with persistent piece identity through moves, captures, castling, promotion and Undo. Foreground over the live board is the default; an arena comparison and `/?preview=fireworm` replay remain available.
+- Illustrated Fireworm capture for the starting a1 rook, with persistent piece identity through moves, captures, castling, promotion and Undo. Foreground over the live board is the default; an arena comparison and a development-only `/?preview=fireworm` replay (`npm run dev`) remain available.
 - Four provisional illustrated knight capture scenes for Windwalker, One Eye, Driller-Dragon and Poisonous Piffleworm. Their artwork and motion await individual visual acceptance. Most remaining pieces use temporary presentation even when registry entries name bespoke attacks.
 - Capture cancellation when leaving a game and cleanup of presentation resources. Restart/Undo stay disabled during an active capture.
 
@@ -74,3 +74,5 @@ The historical recovery candidate contained seven Vitest suites (69 tests) and 6
 PRs #8 and #9 addressed the earlier capture-resize text-wrapping error and artwork clipping; #11 corrected the render-test clock handoff and made CI reject flaky classifications. See [the resize fix evidence](docs/reviews/active-capture-resize.md), [artwork rotation evidence](docs/reviews/board-rotation-artwork.md) and [render-clock investigation](docs/reviews/recovery-render-clock.md) for their regressions and limits. A separate blank screenshot-attachment limitation remains open.
 
 The production JavaScript bundle still exceeds Vite's 500 kB warning threshold. Bundle optimization, full-roster illustrated assets, dedicated remaining-character presenters, sound assets, and a single-player opponent remain separate work. See [the roadmap](docs/ROADMAP.md).
+
+[Production packaging, reproduction and icon review](docs/reviews/phase-8d-o2/README.md)

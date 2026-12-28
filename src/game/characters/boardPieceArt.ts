@@ -1,6 +1,6 @@
 import type { ChessPiece, PieceColor, PieceType } from '../../chess/chessTypes';
 
-const portraitIds: Record<PieceColor, Record<PieceType, readonly string[]>> = {
+export const portraitIds: Record<PieceColor, Record<PieceType, readonly string[]>> = {
   w: {
     k: ['stoick'],
     q: ['valhallarama'],
@@ -19,6 +19,7 @@ const portraitIds: Record<PieceColor, Record<PieceType, readonly string[]>> = {
   },
 };
 
+export const boardSources = ['/art/board-pieces/pieces.webp', '/art/board-pieces/pieces.json'] as const;
 export const BOARD_PIECE_ATLAS = 'board-pieces';
 export const BOARD_PIECE_SYMBOLS: Record<PieceType, string> = {
   k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎',

@@ -17,7 +17,7 @@ export function StartMenu({ onStartGame, onOpenSettings }: StartMenuProps) {
         <button id="open-settings-btn" type="button" className="storybook-button" onClick={onOpenSettings}>
           Settings
         </button>
-        <a href="/?preview=fireworm">Watch Fireworm’s capture</a>
+        {import.meta.env.DEV && <a href="/?preview=fireworm">Watch Fireworm’s capture</a>}
       </div>
     </main>
   );

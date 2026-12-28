@@ -20,7 +20,7 @@ async function fireOnBody(page, size) {
 
 for(const [defender,size]of[['pawn',215],['rook',275]])test(`${defender} faces Fireworm, is engulfed, and is revealed in Normal/Fast board/arena`,async({page},info)=>{
   await page.clock.install({time:new Date('2026-10-26T12:00:00Z')});await page.clock.pauseAt(new Date('2026-10-26T12:00:01Z'));
-  await page.goto('/?preview=fireworm');
+  await page.goto('http://127.0.0.1:4174/?preview=fireworm');
   const main=page.locator('main.fireworm-proof');
   await expect.poll(async()=>{await page.clock.runFor(32);return page.locator('main[data-ready="true"]').count();},{timeout:30000,intervals:[0]}).toBe(1);
   await activate(page.getByRole('button',{name:'Skip',exact:true}));

@@ -9,7 +9,7 @@ for (const defender of ['pawn','rook']) test(`record full ${defender} sequences`
   const dir=path.resolve('docs/reviews/artifacts/fireworm-continuity'); fs.mkdirSync(dir,{recursive:true});
   await page.clock.install({time:new Date('2026-10-26T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-10-26T12:00:01Z'));
-  await page.goto('/?preview=fireworm');
+  await page.goto('http://127.0.0.1:4174/?preview=fireworm');
   await expect.poll(async()=>{await page.clock.runFor(32);return page.locator('main[data-ready="true"]').count();},{timeout:30000,intervals:[0]}).toBe(1);
   await activate(page.getByRole('button',{name:'Skip',exact:true}));
   await page.getByLabel('Defender').selectOption(defender);

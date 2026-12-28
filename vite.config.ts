@@ -1,10 +1,12 @@
+import { productionPackage } from './scripts/package/plugin';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), productionPackage()],
+  build: { copyPublicDir: false },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
