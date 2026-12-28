@@ -9,11 +9,10 @@ import { Batch4Presenter } from '../animation/Batch4Presenter';
 import { Batch5Presenter } from '../animation/Batch5Presenter';
 import { PawnPresenter } from '../animation/PawnPresenter';
 import { pawnFacesLeft } from '../animation/pawnAssets';
-import { preloadKnights } from '../animation/knightAssets';
 import { BattleAssetCoordinator } from '../animation/BattleAssetCoordinator';
 import { illustratedAttacker, resolveCaptureAssets } from '../animation/captureAssets';
 import { FirewormPresenter } from '../animation/FirewormPresenter';
-import { preloadFireworm } from '../animation/firewormAssets';
+import { preloadBattle } from '../animation/preloadBattle';
 import { FireDragonPresenter } from '../animation/FireDragonPresenter';
 import { ATTACK_ART_WIDTH, ATTACK_ART_HEIGHT, fitAttackArtwork } from '../animation/attackLayout';
 
@@ -57,8 +56,7 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
   public isPresentationReady(): boolean { return !this.cleanedUp; }
 
   preload(): void {
-    preloadFireworm(this, 'webp');
-    preloadKnights(this);
+    preloadBattle(this);
     // Start the whole boot queue so image completion doesn't depend on a
     // scene update refilling Phaser's Android loader queue.
     this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, this.load.list.size);

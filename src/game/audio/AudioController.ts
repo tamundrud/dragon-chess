@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { SettingsStore } from '../../settings/SettingsStore';
-import { boardCues } from './cues';
+import { boardCues, loops } from './cues';
 
 type Group = 'board' | 'capture' | 'result' | 'music' | 'ambience';
 
@@ -303,7 +303,7 @@ export class AudioController {
       !this.settings.musicMuted && this.settings.musicVolume > 0;
     const music = allowed && this.settings.musicEnabled;
     const ambience = allowed && this.settings.ambienceEnabled
-      ? this.screen === 'menu' ? 'harbor' : 'hearth'
+      ? this.screen === 'menu' ? loops.menu : loops.game
       : undefined;
     if (!music) this.stopGroup('music');
     if (this.ambience !== ambience) this.stopGroup('ambience');
@@ -314,7 +314,7 @@ export class AudioController {
         if (buffer && generation === this.loopGeneration && !this.voices.has(id)) this.play(id, buffer, group);
       });
     };
-    if (music) begin('lyre', 'music');
+    if (music) begin(loops.music, 'music');
     if (ambience) begin(ambience, 'ambience');
   }
 

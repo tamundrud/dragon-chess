@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 
 export function preloadFireworm(scene: Phaser.Scene, format: 'png' | 'webp' = 'png'): void {
   scene.load.image('fireworm-sheet', '/art/fireworm/rig.png');

@@ -7,7 +7,7 @@ async function until(page, locator, attribute, value) {
 async function proof(page) {
   await page.clock.install({time:new Date('2026-10-26T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-10-26T12:00:01Z'));
-  await page.goto('/?preview=fireworm');
+  await page.goto('http://127.0.0.1:4174/?preview=fireworm');
   await expect.poll(async()=>{await page.clock.runFor(32);return page.locator('main[data-ready="true"]').count();},{timeout:30000,intervals:[0]}).toBe(1);
   return page.locator('main.fireworm-proof');
 }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { ChessPiece, GameStatus } from '../../chess/chessTypes';
-import { BOARD_PIECE_ATLAS, BOARD_PIECE_SYMBOLS, boardPortrait } from '../characters/boardPieceArt';
+import { boardSources, BOARD_PIECE_ATLAS, BOARD_PIECE_SYMBOLS, boardPortrait } from '../characters/boardPieceArt';
 import { InputController } from '../input/InputController';
 
 export class BoardScene extends Phaser.Scene {
@@ -41,7 +41,7 @@ export class BoardScene extends Phaser.Scene {
 
     if (!this.textures.exists(BOARD_PIECE_ATLAS)) {
       this.load.once(`filecomplete-atlas-${BOARD_PIECE_ATLAS}`, this.renderPieces, this);
-      this.load.atlas(BOARD_PIECE_ATLAS, '/art/board-pieces/pieces.webp', '/art/board-pieces/pieces.json');
+      this.load.atlas(BOARD_PIECE_ATLAS, ...boardSources);
       this.load.start();
     }
   }

@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 
 export const KNIGHTS = ['windwalker', 'one_eye', 'driller_dragon', 'poisonous_piffleworm'] as const;
 export type KnightId = typeof KNIGHTS[number];

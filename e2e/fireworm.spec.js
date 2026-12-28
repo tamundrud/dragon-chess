@@ -81,7 +81,7 @@ for (const [mode,reduced,enabled] of [['fast',false,true],['normal',true,true],[
 test('isolated proof supports stable replay, Skip, Fast, Instant and reduced motion', async ({ page }, info) => {
   await page.clock.install({time:new Date('2026-10-26T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-10-26T12:00:01Z'));
-  await page.goto('/?preview=fireworm');
+  await page.goto('http://127.0.0.1:4174/?preview=fireworm');
   const proof=page.locator('main.fireworm-proof');
   // Dynamic imports and Phaser startup both need frames before the proof exists.
   await expect.poll(async()=>{await page.clock.runFor(32);return page.locator('main[data-ready="true"]').count();},{timeout:30_000,intervals:[0]}).toBe(1);

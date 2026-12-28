@@ -32,3 +32,10 @@ export function captureCues(character: string): BattleCues {
 }
 
 export const boardCues = ['select', 'select_alt', 'move', 'move_alt', 'capture', 'menu', 'undo', 'check', 'mate', 'victory'] as const;
+
+export const loops = { menu: 'harbor', game: 'hearth', music: 'lyre' } as const;
+
+export function audioIds() {
+  const beats = [generic, ...Object.values(battleCues)].flatMap(cues => Object.values(cues).flat());
+  return new Set([...boardCues, ...beats, ...Object.values(loops)]);
+}
