@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { VisibilityGame } from './VisibilityGame';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, GameStatus, PieceColor, PieceType } from '../chess/chessTypes';
 import { AttackDirector, type AttackCompletionCallback } from './animation/AttackDirector';
@@ -49,7 +50,7 @@ export class PhaserGameManager {
       scene: [BoardScene, AttackScene],
     };
 
-    this.game = new Phaser.Game(config);
+    this.game = new VisibilityGame(config);
 
     this.game.events.once(Phaser.Core.Events.READY, this.handleReady);
   }

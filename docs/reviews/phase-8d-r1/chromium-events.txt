@@ -1,0 +1,44 @@
+initial [ [ 'focus', false ], [ 'start', false ] ]
+transition 0 [
+  [ 'blur', false ],
+  [ 'game blur', false ],
+  [ 'visibilitychange', true ],
+  [ 'stop', true ],
+  [ 'game pause', true ],
+  [ 'game hidden', true ],
+  [ 'freeze', true ],
+  [ 'focus', true ],
+  [ 'game focus', true ],
+  [ 'resume', true ],
+  [ 'visibilitychange', false ],
+  [ 'start', false ],
+  [ 'game resume', false ],
+  [ 'game visible', false ]
+]
+transition 1 [
+  [ 'visibilitychange', true ],
+  [ 'stop', true ],
+  [ 'game pause', true ],
+  [ 'game hidden', true ],
+  [ 'blur', true ],
+  [ 'game blur', true ],
+  [ 'freeze', true ],
+  [ 'resume', true ],
+  [ 'focus', true ],
+  [ 'game focus', true ],
+  [ 'visibilitychange', false ],
+  [ 'start', false ],
+  [ 'game resume', false ],
+  [ 'game visible', false ]
+]
+menu [ [ 'stop', false ], [ 'start', false ], [ 'game destroy', false ] ]
+transition 2 [
+  [ 'visibilitychange', true ],
+  [ 'stop', true ],
+  [ 'blur', true ],
+  [ 'freeze', true ],
+  [ 'resume', true ],
+  [ 'focus', true ],
+  [ 'visibilitychange', false ],
+  [ 'start', false ]
+]
