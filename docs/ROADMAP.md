@@ -7,7 +7,7 @@ The [O1 contract](plans/phase-8d-o1.md) governs the [original engineering plan](
 - **O1** [Reproduce offline behavior and investigate timing](reviews/phase-8d-o1/README.md). Stop for owner review.
 - **R1** [Correct visibility listener growth independently](reviews/phase-8d-r1/README.md).
 - **O2** Generate production inventory and installation metadata.
-- **O3** Implement offline storage and verified foreground preparation.
+- **O3** [Implement offline storage and verified foreground preparation](reviews/phase-8d-o3/README.md). Stop for owner review.
 - **Early device checkpoint after O3** Install, quit, relaunch offline and interrupt preparation on physical Android and Apple devices. Check Apple standalone storage separately from Safari before building the installation UI.
 - **O4** Storybook installation and repair interface.
 - **O5** Compare local demand loading and bounded selection preparation against the draft baseline. Defer network pawn deadline changes.

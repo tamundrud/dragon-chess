@@ -1,0 +1,363 @@
+{
+  "started": "2026-12-29T06:09:54.366Z",
+  "releaseId": "a38ea8eef1fef4b60ce8c3e285dac7588d4393bb4a00f6e3544c0c2f1d8bc6d8",
+  "totalBytes": 34338699,
+  "options": {
+    "executablePath": "/usr/bin/chromium",
+    "args": [],
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "node": "v24.19.0",
+  "workerSha256": "a54150672746b0df1ac1bdef2f5fcfafb0e2c9afd67d9c0a35225c2dfdbcd9ea",
+  "errors": [],
+  "captures": [
+    {
+      "name": "pawn",
+      "line": "e4 d5 exd5",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "pawn-hooligan",
+        "pawn-meathead"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 5809.1,
+      "firstMoveMs": 7376.9,
+      "tapToBothMs": 833.2,
+      "tapToSkipMs": 73.9,
+      "tapToIdleMs": 14191.7,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 98394396,
+      "heapUsed": 11774120,
+      "submitted": [
+        "pawn-meathead",
+        "pawn-hooligan"
+      ],
+      "finalFen": "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "name": "rook",
+      "line": "g4 h5 g5 Rh6 gxh6",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "pawn-hooligan",
+        "batch4-common_or_garden-ready"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 5885.5,
+      "firstMoveMs": 9127.8,
+      "tapToBothMs": 1524.8,
+      "tapToSkipMs": 38.5,
+      "tapToIdleMs": 10940.8,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 98394396,
+      "heapUsed": 11705144,
+      "submitted": [
+        "batch4-common_or_garden-ready",
+        "pawn-hooligan"
+      ],
+      "finalFen": "rnbqkbn1/ppppppp1/7P/7p/8/8/PPPPPP1P/RNBQKBNR b KQq - 0 3"
+    },
+    {
+      "name": "oneEye",
+      "line": "Nf3 e5 Nxe5",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "knight-one_eye",
+        "fireworm-raider"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 5120.9,
+      "firstMoveMs": 6920.4,
+      "tapToBothMs": 195.6,
+      "tapToSkipMs": 89.1,
+      "tapToIdleMs": 13994.2,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 85811484,
+      "heapUsed": 10696944,
+      "submitted": [
+        "knight-one_eye",
+        "fireworm-raider"
+      ],
+      "finalFen": "rnbqkbnr/pppp1ppp/8/4N3/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 2"
+    },
+    {
+      "name": "wind",
+      "line": "Nc3 d5 Nxd5",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "knight-windwalker",
+        "fireworm-raider"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 3468,
+      "firstMoveMs": 4956.7,
+      "tapToBothMs": 193,
+      "tapToSkipMs": 68.9,
+      "tapToIdleMs": 12287,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 85811484,
+      "heapUsed": 10454140,
+      "submitted": [
+        "knight-windwalker",
+        "fireworm-raider"
+      ],
+      "finalFen": "rnbqkbnr/ppp1pppp/8/3N4/8/8/PPPPPPPP/R1BQKBNR b KQkq - 0 2"
+    },
+    {
+      "name": "drillerArena",
+      "line": "a3 Nc6 d4 Nxd4",
+      "presentation": "arena",
+      "skip": false,
+      "textures": [
+        "knight-driller_dragon",
+        "knight-hooligan",
+        "fireworm-cove"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 3592.1,
+      "firstMoveMs": 5386.6,
+      "tapToBothMs": 269.2,
+      "tapToSkipMs": 143,
+      "tapToIdleMs": 12145.3,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 85811484,
+      "heapUsed": 13135148,
+      "submitted": [
+        "fireworm-cove",
+        "knight-driller_dragon",
+        "knight-hooligan"
+      ],
+      "finalFen": "r1bqkbnr/pppppppp/8/8/3n4/P7/1PP1PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "name": "piffle",
+      "line": "a3 Nf6 e4 Nxe4",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "knight-poisonous_piffleworm",
+        "knight-hooligan"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 3803.5,
+      "firstMoveMs": 5613.7,
+      "tapToBothMs": 234.9,
+      "tapToSkipMs": 86.8,
+      "tapToIdleMs": 11849.5,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 85811484,
+      "heapUsed": 11601360,
+      "submitted": [
+        "knight-poisonous_piffleworm",
+        "knight-hooligan"
+      ],
+      "finalFen": "rnbqkb1r/pppppppp/8/8/4n3/P7/1PPP1PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "name": "fireworm",
+      "line": "a4 b5 Ra3 b4 Rb3 h6 Rxb4",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "fireworm-ready",
+        "fireworm-raider"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 5592.4,
+      "firstMoveMs": 7520.9,
+      "tapToBothMs": 292.4,
+      "tapToSkipMs": 127,
+      "tapToIdleMs": 9524.3,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 85811484,
+      "heapUsed": 12859924,
+      "submitted": [
+        "fireworm-ready",
+        "fireworm-raider"
+      ],
+      "finalFen": "rnbqkbnr/p1ppppp1/7p/8/PR6/8/1PPPPPPP/1NBQKBNR b Kkq - 0 4"
+    },
+    {
+      "name": "rooksArena",
+      "line": "a4 a5 Ra3 Ra6 Rb3 Rb6 Rxb6",
+      "presentation": "arena",
+      "skip": false,
+      "textures": [
+        "fireworm-ready",
+        "flamehuffer",
+        "fireworm-cove"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 4255.1,
+      "firstMoveMs": 6126.8,
+      "tapToBothMs": 307.8,
+      "tapToSkipMs": 144.7,
+      "tapToIdleMs": 9973.9,
+      "initialTextureBytes": 85811484,
+      "finalTextureBytes": 85811484,
+      "heapUsed": 10505460,
+      "submitted": [
+        "fireworm-cove",
+        "fireworm-ready",
+        "flamehuffer"
+      ],
+      "finalFen": "1nbqkbnr/1ppppppp/1R6/p7/P7/8/1PPPPPPP/1NBQKBNR b Kk - 0 4"
+    },
+    {
+      "name": "pawn",
+      "line": "e4 d5 exd5",
+      "presentation": "board",
+      "skip": true,
+      "textures": [
+        "pawn-hooligan",
+        "pawn-meathead"
+      ],
+      "persistedVolume": "0.6",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "boardReadyMs": 6566.9,
+      "firstMoveMs": 8187.3,
+      "tapToBothMs": 737.3,
+      "tapToSkipMs": 67.8,
+      "initialTextureBytes": 85811484,
+      "heapUsed": 10671440,
+      "submitted": [
+        "pawn-meathead",
+        "pawn-hooligan"
+      ],
+      "finalFen": "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2"
+    }
+  ],
+  "before": {
+    "usage": 0,
+    "quota": 3135730482,
+    "overrideActive": false,
+    "usageBreakdown": [
+      {
+        "storageType": "file_systems",
+        "usage": 0
+      },
+      {
+        "storageType": "indexeddb",
+        "usage": 0
+      },
+      {
+        "storageType": "cache_storage",
+        "usage": 0
+      },
+      {
+        "storageType": "service_workers",
+        "usage": 0
+      }
+    ]
+  },
+  "installMs": 5891.05,
+  "after": {
+    "usage": 34422439,
+    "quota": 3135730482,
+    "overrideActive": false,
+    "usageBreakdown": [
+      {
+        "storageType": "file_systems",
+        "usage": 0
+      },
+      {
+        "storageType": "indexeddb",
+        "usage": 0
+      },
+      {
+        "storageType": "cache_storage",
+        "usage": 34402816
+      },
+      {
+        "storageType": "service_workers",
+        "usage": 19623
+      }
+    ]
+  },
+  "serverRefused": true,
+  "browser": "154.0.8037.57",
+  "localResponses": 422,
+  "offlineMenuMs": 884.6,
+  "offlineReadyMs": 898.7,
+  "restartAndMenu": true,
+  "audit": {
+    "durations": {
+      "/assets/audio/bubble.mp3": 0.48,
+      "/assets/audio/capture.mp3": 0.13,
+      "/assets/audio/check.mp3": 0.46,
+      "/assets/audio/chirp.mp3": 0.39,
+      "/assets/audio/dive.mp3": 0.26,
+      "/assets/audio/drill.mp3": 0.48,
+      "/assets/audio/drill_hit.mp3": 0.23,
+      "/assets/audio/firework_hit.mp3": 0.32,
+      "/assets/audio/flame.mp3": 0.75,
+      "/assets/audio/glider.mp3": 0.38,
+      "/assets/audio/glider_hit.mp3": 0.22,
+      "/assets/audio/harbor.mp3": 8,
+      "/assets/audio/hearth.mp3": 8,
+      "/assets/audio/ignite.mp3": 0.26,
+      "/assets/audio/inhale.mp3": 0.3,
+      "/assets/audio/killer_flame.mp3": 0.75,
+      "/assets/audio/light_hit.mp3": 0.18,
+      "/assets/audio/lyre.mp3": 16,
+      "/assets/audio/mate.mp3": 0.82,
+      "/assets/audio/menu.mp3": 0.19,
+      "/assets/audio/move.mp3": 0.12,
+      "/assets/audio/move_alt.mp3": 0.12,
+      "/assets/audio/pop_hit.mp3": 0.24,
+      "/assets/audio/pounce.mp3": 0.44,
+      "/assets/audio/pounce_hit.mp3": 0.2,
+      "/assets/audio/select.mp3": 0.09,
+      "/assets/audio/select_alt.mp3": 0.09,
+      "/assets/audio/shield.mp3": 0.48,
+      "/assets/audio/shield_hit.mp3": 0.43,
+      "/assets/audio/short_air.mp3": 0.12,
+      "/assets/audio/soot_hit.mp3": 0.3,
+      "/assets/audio/trill.mp3": 0.24,
+      "/assets/audio/undo.mp3": 0.11,
+      "/assets/audio/victory.mp3": 1.68,
+      "/assets/audio/windwing.mp3": 0.22,
+      "/assets/audio/wing_hit.mp3": 0.21
+    },
+    "verifiedBytes": 34338699
+  },
+  "resume": [
+    {
+      "target": 12,
+      "repeated": [],
+      "complete": false,
+      "stored": 12
+    },
+    {
+      "target": 77,
+      "repeated": [],
+      "complete": false,
+      "stored": 77
+    },
+    {
+      "target": 102,
+      "repeated": [],
+      "complete": true,
+      "stored": 102
+    }
+  ],
+  "passed": true
+}

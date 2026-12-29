@@ -5,7 +5,7 @@ import { inspect } from './worker';
 export function Preparation() {
   const [message, setMessage] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
   const [bytes, setBytes] = useState(0);
   const [busy, setBusy] = useState(false);
   const [warning, setWarning] = useState(false);
@@ -18,15 +18,15 @@ export function Preparation() {
       if (running.current) return;
       const id = ++generation.current;
       setMessage('');
-      setTotal(0);
+      setTotal(null);
       try {
-        const { release, status } = await inspect();
+        const { totalBytes, status } = await inspect();
         if (disposed || id !== generation.current) return;
-        setTotal(release.totalBytes);
+        setTotal(totalBytes);
         setMessage(status === 'complete' ? 'Ready offline' : status === 'incomplete' ? 'Incomplete' : '');
       } catch {
         if (!disposed && id === generation.current) {
-          setTotal(0);
+          setTotal(null);
           setMessage('Offline unavailable. Try current Chrome or Safari and allow storage.');
         }
       }
@@ -60,7 +60,10 @@ export function Preparation() {
     try {
       const persistent = await navigator.storage?.persist?.().catch(() => false);
       setWarning(!persistent);
-      await verifyAndRepair(controller.signal, setBytes);
+      await verifyAndRepair(controller.signal, (verified, size) => {
+        setTotal(size);
+        setBytes(verified);
+      });
       setMessage('Ready offline');
     } catch (error) {
       if (controller.signal.aborted) setMessage('Cancelled');
@@ -75,13 +78,13 @@ export function Preparation() {
   }
 
   return <section className="text-sm min-h-11" aria-label="Offline game">
-    <span role="status">{busy ? `${bytes} / ${total} bytes verified` : message}</span>{' '}
-    {busy && <progress className="w-20" max={total} value={bytes} />}
+    <span role="status">{busy && !total ? 'Connecting…' : busy ? `${bytes} / ${total} bytes verified` : message}</span>{' '}
+    {busy && !!total && <progress className="w-20" max={total} value={bytes} />}
     {busy ? <button className="underline p-2 min-h-11" onClick={() => running.current?.abort()}>Cancel</button>
-      : total > 0 && <button className="underline p-2 min-h-11" onClick={start}>
+      : total !== null && <button className="underline p-2 min-h-11" onClick={start}>
         {message === 'Ready offline' ? 'Verify and repair' : 'Prepare offline'}
       </button>}
-    {!busy && !total && message && <button className="underline p-2 min-h-11" onClick={() => setAttempt(n => n + 1)}>Retry</button>}
+    {!busy && total === null && message && <button className="underline p-2 min-h-11" onClick={() => setAttempt(n => n + 1)}>Retry</button>}
     {warning && <div>Storage may be cleared.</div>}
   </section>;
 }

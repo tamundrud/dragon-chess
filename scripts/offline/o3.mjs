@@ -27,6 +27,7 @@ const server = await serveProduction();
 const { resources, releaseId, totalBytes } = server.inventory;
 const options = {
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+  args: process.env.CANVAS === '1' ? ['--disable-webgl'] : [],
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
 };
 const output = process.argv[2];
@@ -106,20 +107,28 @@ async function capture(page, name, skip) {
     await page.waitForFunction(fen => window.position() === fen, chess.fen());
     positions.push(chess.fen());
   }
-  await page.waitForFunction(() => window.sample.complete);
+  // The O1 probe recognizes exactly two board touches per ply. On the
+  // extra Skip touch check the final banner and idle transition directly.
+  if (skip) {
+    await page.waitForSelector('#game-ui[data-attack-state="idle"]', { state: 'attached' });
+    assert.equal(await page.textContent('#game-status-banner .chess-faction-turn'), 'Black to move');
+    assert.equal(await page.evaluate(() => window.position()), chess.fen());
+  } else {
+    await page.waitForFunction(() => window.sample.complete);
+  }
   const { sample: m, detail: d } = await page.evaluate(() => ({ sample, detail }));
   Object.assign(row, {
     renderer: d.renderer, boardReadyMs: m.ready - m.start, firstMoveMs: m.moves[0].at - m.start,
-    tapToBothMs: m.both - m.tap, tapToSkipMs: m.skip - m.tap, tapToIdleMs: m.complete - m.tap,
-    initialTextureBytes: m.initial.rgbaBytes, finalTextureBytes: m.final.rgbaBytes,
+    tapToBothMs: m.both - m.tap, tapToSkipMs: m.skip - m.tap, tapToIdleMs: skip ? undefined : m.complete - m.tap,
+    initialTextureBytes: m.initial.rgbaBytes, finalTextureBytes: m.final?.rgbaBytes,
     heapUsed: (await (await page.context().newCDPSession(page)).send('Runtime.getHeapUsage')).usedSize,
-    submitted: m.seen, finalFen: m.moves.at(-1).fen,
+    submitted: m.seen, finalFen: await page.evaluate(() => window.position()),
   });
   assert(!m.probeError && m.both && m.skip && d.available && d.unlock && d.boardUnlock);
   assert(skip ? !d.finish && !d.impact : d.finish && d.impact);
   assert.equal(d.commits.length, plies);
   assert(d.commits.every(([, ok]) => ok));
-  assert.deepEqual(m.moves.map(move => move.fen), positions);
+  assert.deepEqual(m.moves.map(move => move.fen), skip ? positions.slice(0, -1) : positions);
   if (skip) {
     await page.tap('#restart-btn');
     await page.waitForFunction(fen => window.position() === fen, new Chess().fen());
@@ -164,7 +173,8 @@ async function play(origin) {
       else report.localResponses++;
     });
     for (const [index, name] of [...Object.keys(cases), 'pawn'].entries()) {
-      const page = index === 0 ? context.pages()[0] : await context.newPage();
+      const page = await context.newPage();
+      await page.bringToFront();
       page.on('pageerror', e => report.errors.push(e.message));
       await page.goto(origin);
       await page.locator('#new-game-btn').waitFor();
@@ -172,11 +182,16 @@ async function play(origin) {
       await ready(page);
       if (index === 0) report.offlineReadyMs = await page.evaluate(() => performance.now());
       assert(await page.evaluate(() => !navigator.onLine && !!navigator.serviceWorker.controller));
+      const focus = await page.evaluate(() => ({
+        visible: document.visibilityState, focus: document.hasFocus(),
+      }));
+      console.log(name, focus);
+      assert.deepEqual(focus, { visible: 'visible', focus: true });
       const skip = index === Object.keys(cases).length;
       try {
         await capture(page, name, skip);
       } catch (error) {
-        report.failedSample = await page.evaluate(() => window.sample).catch(() => null);
+        report.failedSample = await page.evaluate(() => ({ sample: window.sample, renderer: window.detail?.renderer, frames: window.detail?.frames.slice(0, 10) })).catch(() => null);
         throw error;
       }
       if (skip) {

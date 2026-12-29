@@ -41,6 +41,8 @@ test('prepare in this browser, then launch without rehashing game files', async 
     };
   });
   await page.goto(site.origin);
+  await expect(button(page, 'Prepare offline')).toBeEnabled();
+  expect(await page.evaluate(async () => !!await navigator.serviceWorker.getRegistration())).toBe(false);
   await prepare(page);
   await expect(ready(page)).toBeVisible({ timeout: 30000 });
   await expect(page.getByText(/Storage may be cleared/)).toBeVisible();

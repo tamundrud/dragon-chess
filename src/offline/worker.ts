@@ -25,6 +25,15 @@ export async function inspect() {
   if (!isSecureContext || !navigator.locks || !crypto.subtle || !window.caches || !navigator.serviceWorker) {
     throw new Error('Unsupported browser');
   }
+  // Online-only sessions keep their normal network path. Registration
+  // and any resulting takeover happen only on explicit preparation.
+  if (!navigator.serviceWorker.controller) return { totalBytes: 0, status: 'empty' };
+  const { status, release } = await report('status');
+  await validateRelease(release, new URL(import.meta.url).pathname);
+  return { totalBytes: release.totalBytes, status };
+}
+
+export async function ensureControl() {
   const sw = navigator.serviceWorker;
   if (!sw.controller) {
     await sw.register('/sw.js', { updateViaCache: 'none' });
@@ -40,7 +49,4 @@ export async function inspect() {
       sw.addEventListener('controllerchange', controlled, { once: true });
     });
   }
-  const result = await report('status');
-  await validateRelease(result.release, new URL(import.meta.url).pathname);
-  return result;
 }

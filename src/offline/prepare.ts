@@ -1,5 +1,5 @@
 import { pool, reusable, stored, validateRelease, verified, type Resource } from './integrity';
-import { report } from './worker';
+import { ensureControl, report } from './worker';
 
 const marker = '/__complete';
 
@@ -26,11 +26,15 @@ async function download(file: Resource, signal: AbortSignal) {
 export class Busy extends Error {}
 
 // The same operation prepares, resumes or runs a full check and repairs damage.
-export async function verifyAndRepair(signal: AbortSignal, progress: (bytes: number) => void) {
+export async function verifyAndRepair(signal: AbortSignal, progress: (bytes: number, total: number) => void) {
+  signal.throwIfAborted();
+  await ensureControl();
+  signal.throwIfAborted();
   return navigator.locks.request('dragon-chess-install', { ifAvailable: true }, async lock => {
     if (!lock) throw new Busy();
     const { release } = await report('inventory');
     await validateRelease(release, new URL(import.meta.url).pathname);
+    progress(0, release.totalBytes);
     const current = await navigator.serviceWorker.getRegistration();
     if (!current || current.waiting) throw new Error('Release changed');
     const cache = await caches.open('dragon-chess-v1-' + release.releaseId);
@@ -43,7 +47,7 @@ export async function verifyAndRepair(signal: AbortSignal, progress: (bytes: num
         await (invalidated ??= cache.delete(marker));
         pending.push(file);
       } else {
-        progress(bytes += file.bytes);
+        progress(bytes += file.bytes, release.totalBytes);
       }
     });
     const remaining = release.totalBytes - bytes;
@@ -55,7 +59,7 @@ export async function verifyAndRepair(signal: AbortSignal, progress: (bytes: num
       const data = await download(file, lane);
       lane.throwIfAborted();
       await cache.put(file.url, stored(data, file));
-      progress(bytes += file.bytes);
+      progress(bytes += file.bytes, release.totalBytes);
     });
     if (pending.length) await pool(release.resources, signal, async file => {
       const response = await cache.match(file.url);
