@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 
 // Serve only the production package, without HTTP caching or SPA fallbacks.
@@ -18,9 +19,12 @@ export async function serveProduction(intercept) {
     res.setHeader('Content-Type', types[url.split('.').at(-1)]);
     if (!intercept?.(url, res, body)) res.end(body);
   });
-  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  const listen = port => once(server.listen(port, '127.0.0.1'), 'listening');
+  await listen(0);
+  const { port } = server.address();
   return {
-    origin: 'http://127.0.0.1:' + server.address().port,
+    restart: () => listen(port),
+    origin: 'http://127.0.0.1:' + port,
     close: () => new Promise(resolve => {
       server.close(resolve);
       server.closeAllConnections();

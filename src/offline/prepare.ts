@@ -2,6 +2,13 @@ import { pool, reusable, stored, validateRelease, verified, type Resource } from
 import { ensureControl, report } from './worker';
 
 const marker = '/__complete';
+const recovery = '/__recovery';
+
+// Either record alone is recovery-only. Never delete the last valid one.
+async function revoke(cache: Cache, releaseId: string) {
+  const pin = await cache.match(recovery);
+  if (pin?.status === 200 && await pin.text() === releaseId) await cache.delete(marker);
+}
 
 async function download(file: Resource, signal: AbortSignal) {
   const timeout = new AbortController();
@@ -40,11 +47,11 @@ export async function verifyAndRepair(signal: AbortSignal, progress: (bytes: num
     const cache = await caches.open('dragon-chess-v1-' + release.releaseId);
     const pending: Resource[] = [];
     let bytes = 0;
-    let invalidated: Promise<boolean> | undefined;
+    let invalidated: Promise<void> | undefined;
     await pool(release.resources, signal, async file => {
       const response = await cache.match(file.url);
       if (!await reusable(response, file)) {
-        await (invalidated ??= cache.delete(marker));
+        await (invalidated ??= revoke(cache, release.releaseId));
         pending.push(file);
       } else {
         progress(bytes += file.bytes, release.totalBytes);
@@ -69,6 +76,10 @@ export async function verifyAndRepair(signal: AbortSignal, progress: (bytes: num
     const registration = await navigator.serviceWorker.getRegistration();
     if (candidate.status !== 'complete' || candidate.release.releaseId !== release.releaseId ||
         !registration || registration.waiting || registration.installing) throw new Error('Release changed');
+    signal.throwIfAborted();
+    // Pin only a fully verified candidate. Repair can now revoke readiness
+    // without needing free space to establish recovery routing.
+    await cache.put(recovery, new Response(release.releaseId));
     signal.throwIfAborted();
     await cache.put(marker, new Response(release.releaseId));
     const committed = await report('status');

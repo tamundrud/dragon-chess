@@ -2,7 +2,23 @@
 
 **Draft for owner review. Release remains on hold.** [Plan](../../plans/phase-8d-o3.md) · [Offline gameplay evidence](gameplay/README.md) · [Physical-device checklist](devices.md)
 
-## Corrected production build
+## Interrupted repair and recovery
+
+At PR head `3008307`, a production Chromium test removed one battle illustration after a verified install. The server held its repair download open and returned wrong bytes of the same length for a normal request. That request succeeded. After closing Chromium, stopping the server and launching a new offline process with the same profile, root navigation failed with `net::ERR_FAILED`. Deleting the only marker also removed the install guard against another release once the writer lock was released.
+
+The corrected protocol stores two release IDs in the same versioned cache.
+
+| State | Worker behavior |
+| --- | --- |
+| Initial partial download | No recovery record. Normal online routing continues. |
+| Only one matching record | Incomplete. Check each requested cached body against this release and use only digest-verified network fallback. Valid shell files can launch the repair menu offline. |
+| Matching `/__complete` and `/__recovery` | Check membership and metadata before reporting readiness. Keep the fast path for normal play. |
+
+The recovery record is written after full verification and worker resolution, before publishing completion. Discovering damage deletes completion when the recovery record is valid. If that record was already lost, completion alone permits only recovery. Revocation needs no new storage. A cancelled or interrupted repair retains the release guard and reusable entries. Tap **Prepare offline** after reconnecting to recheck and fetch only damaged or missing files. Recovery requires the worker, at least one matching record and valid shell to survive. This change does not retrofit an older installed worker or recover a cleared origin.
+
+Reproduce with `npx playwright test e2e/offline.spec.js --project=chromium --workers=1 -g "interrupted repair|tampered writes|quota failure preserves|blocked worker storage"` after building. The restart case holds the replacement until browser closure, checks the worker response and incomplete menu, then restarts the same origin and checks the single repair download. The corruption case covers cancellation, worker replacement, quota refusal and offline reload.
+
+## Earlier production build at 3008307
 
 [Raw Chromium measurements](gameplay/final.json) for release `a38ea8eef1fef4b60ce8c3e285dac7588d4393bb4a00f6e3544c0c2f1d8bc6d8`. A fresh persistent profile prepared 102 entries on loopback in 5.89 s. Verified bodies totaled 34,338,699 bytes. Chromium reported 34,402,816 bytes of Cache Storage and 19,623 worker bytes, 34,422,439 total. The separately served inventory is 19,701 bytes.
 
@@ -31,15 +47,15 @@ The production menu checks the current controller on entry. On a fresh secure or
 
 The foreground call `verifyAndRepair(signal, progress)` in [prepare.ts](../../../src/offline/prepare.ts) implements initial preparation, resume and full checks. It holds a single exclusive Web Lock across tabs, including cancellation and draining pending writes. It checks cached bytes first, requests only invalid or absent entries, and counts verified resource bytes once. Each of four lanes fetches with HTTP cache bypass, redirect rejection and a 60-second per-file timeout. Failed attempts require an explicit retry. Unmounting the menu cancels pending work. Mobile suspension can stall or terminate the page. Reopen and tap Prepare offline to resume.
 
-Cache Storage holds encoded media and uncompressed HTTP bodies in dragon-chess-v1-&lt;releaseId&gt;. Responses have canonical MIME type, length and digest metadata. There is no decoded asset store. The page reads back and checks stored bytes, including board metadata, before asking the worker to resolve every candidate URL using its normal lookup. Only then can the page write /__complete containing the release ID. A second worker check confirms publication. A full check leaves healthy entries intact. Finding damage revokes the marker before repair, so reconnect if repair cannot finish. A cancelled write may finish before the lock releases. A late cancellation cannot undo a completed commit.
+Cache Storage holds encoded media and uncompressed HTTP bodies in dragon-chess-v1-&lt;releaseId&gt;. Responses have canonical MIME type, length and digest metadata. There is no decoded asset store. The page reads back and checks stored bytes, including board metadata, before asking the worker to resolve every candidate URL using its normal lookup. Only then can the page write /__recovery followed by /__complete containing the release ID. A second worker check confirms publication. A full check leaves healthy entries intact. Finding damage revokes readiness before repair, so reconnect if repair cannot finish. A cancelled write may finish before the lock releases. A late cancellation cannot undo a completed commit.
 
-Normal menu entry, focus and page restoration check the marker and every resource through the controller without reading all media bodies. A same-length body change preserving metadata requires Verify and repair to detect. No status can guarantee against later eviction. A browser tab and a standalone window each check their own storage. Denied persistence warns about possible eviction. Storage estimates are advisory and actual writes may still fail. A blocked storage or worker API, missing Web Locks, or controller mismatch prevents offline readiness. Online New Game remains available.
+Normal menu entry, focus and page restoration check both records and every resource through the controller without reading all media bodies. A same-length body change preserving metadata requires Verify and repair to detect. No status can guarantee against later eviction. A browser tab and a standalone window each check their own storage. Denied persistence warns about possible eviction. Storage estimates are advisory and actual writes may still fail. A blocked storage or worker API, missing Web Locks, or controller mismatch prevents offline readiness. Online New Game remains available.
 
 ## Routing and recovery
 
-The worker handles only same-origin inventory GETs, the descriptor and root/index navigation. It ignores ranges, unrelated URLs and explicit acquisition requests. For a marked release, an evicted entry can fall back online only if the bytes match the controlling release. A normal complete game runs from cache. Browser-managed update probes are outside gameplay. If the shell or origin is evicted, reconnect and reopen the same production version.
+The worker handles only same-origin inventory GETs, the descriptor and root/index navigation. It ignores ranges, unrelated URLs and explicit acquisition requests. For a marked release, an evicted entry can fall back online only if the bytes match the controlling release. A normal complete game runs from cache. If the worker cannot read storage at all, fresh online navigation remains possible. Requests for inventory assets still require the worker’s expected bytes in that case. Browser-managed update probes are outside gameplay. If the shell or origin is evicted, reconnect and reopen the same production version.
 
-There is no forced reload, skipWaiting or automatic cache deletion. A different automatic worker update refuses installation while another complete release is present. A waiting replacement prevents publication of a stale candidate. Full upgrades and rollback selection belong to O6. Keep previous build artifacts. To roll back before deployment, revert the O3 changes and rebuild. On a test origin, reverting the server alone does not remove an existing worker. Close all game windows, unregister the test worker, remove only its exact version cache in browser tools and reopen online. Preserve settings and unrelated origin data. Do not ship a blanket cache purge.
+There is no forced reload, skipWaiting or automatic cache deletion. A different automatic worker update refuses installation while another complete or recovery-pinned release is present. A waiting replacement prevents publication of a stale candidate. Full upgrades and rollback selection belong to O6. Keep previous build artifacts. To roll back before deployment, revert the O3 changes and rebuild. On a test origin, reverting the server alone does not remove an existing worker. Close all game windows, unregister the test worker, remove only its exact version cache in browser tools and reopen online. Preserve settings and unrelated origin data. Do not ship a blanket cache purge.
 
 ## Reproduction
 

@@ -1,3 +1,7 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from '@playwright/test';
 import { activate, captureScreenshot, expect, expectFits, test as base } from './helpers.js';
 import { serveProduction } from '../scripts/offline/o3-server.mjs';
 
@@ -29,6 +33,25 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 const prepare = page => activate(button(page, 'Prepare offline'));
 const ready = page => page.getByText(/Ready offline/);
 const marker = '/__complete';
+const fetchOutcome = (page, target) => page.evaluate(url =>
+  fetch(url).then(() => 'served', () => 'rejected'), target);
+
+async function rejectUpdate(page, site) {
+  site.fault((url, res, body) => {
+    if (url !== '/sw.js') return;
+    res.end(body.toString().replace(site.inventory.releaseId, 'a'.repeat(64)));
+    return true;
+  });
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    registration.onupdatefound = () => {
+      const candidate = registration.installing;
+      candidate.onstatechange = () => { window.candidateState = candidate.state; };
+    };
+    await registration.update();
+  });
+  await expect.poll(() => page.evaluate(() => window.candidateState)).toBe('redundant');
+}
 
 test('prepare in this browser, then launch without rehashing game files', async ({ page, site }, info) => {
   await page.addInitScript(() => {
@@ -82,6 +105,7 @@ test.describe('installation failures', () => {
       await expect.poll(() => held).toBe(4);
       const keys = await site.keys();
       expect(keys).not.toContain(marker);
+      expect(keys).not.toContain('/__recovery');
       expect(keys.filter(url => site.battle.includes(url))).toHaveLength(limit);
       const bytes = site.inventory.resources.filter(r => keys.includes(r.url)).reduce((n, r) => n + r.bytes, 0);
       await expect(page.locator('progress')).toHaveJSProperty('value', bytes);
@@ -183,11 +207,35 @@ test.describe('installation failures', () => {
       headers.set('Content-Type', 'text/plain');
       await cache.put(mime, new Response(await wrongType.arrayBuffer(), { headers }));
     }, { name: site.cacheName, bad, mime });
+    // Even same-size corruption must stay quarantined after cancellation.
+    site.fault((url, res, body) => {
+      if (![bad, mime].includes(url)) return;
+      if (!res.req.headers['x-dragon-download']) res.end(Buffer.alloc(body.length));
+      return true;
+    });
     site.requests.length = 0;
     await activate(button(page, 'Verify and repair'));
     await expect.poll(() => site.requests.filter(url => site.battle.includes(url)).sort(),
       { timeout: 30000 }).toEqual([bad, mime].sort());
+    await activate(button(page, 'Cancel'));
+    await expect(page.getByText('Cancelled')).toBeVisible();
+    expect(await site.keys()).not.toContain(marker);
+    expect(await fetchOutcome(page, bad)).toBe('rejected');
+    await rejectUpdate(page, site);
+    site.fault(null);
+    await page.evaluate(() => {
+      navigator.storage.estimate = async () => ({ quota: 1000, usage: 990 });
+    });
+    await prepare(page);
+    await expect(page.getByText(/Not enough space/)).toBeVisible({ timeout: 30000 });
+    await page.context().setOffline(true);
+    await page.reload();
+    await expect(page.getByText('Incomplete')).toBeVisible();
+    await page.context().setOffline(false);
+    site.requests.length = 0;
+    await prepare(page);
     await expect(ready(page)).toBeVisible({ timeout: 30000 });
+    expect(site.requests.filter(url => site.battle.includes(url)).sort()).toEqual([bad, mime].sort());
 
     await page.evaluate(async ({ name, lost }) => (await caches.open(name)).delete(lost),
       { name: site.cacheName, lost });
@@ -201,10 +249,35 @@ test.describe('installation failures', () => {
       return true;
     });
     site.requests.length = 0;
-    expect(await page.evaluate(url => fetch(url).then(() => 'served', () => 'rejected'), lost)).toBe('rejected');
+    expect(await fetchOutcome(page, lost)).toBe('rejected');
     expect(site.requests).toContain(lost);
     site.fault(null);
     expect(await page.evaluate(async url => (await fetch(url)).ok, lost)).toBe(true);
+    site.requests.length = 0;
+    await prepare(page);
+    await expect(ready(page)).toBeVisible({ timeout: 30000 });
+    expect(site.requests.filter(url => site.battle.includes(url))).toEqual([lost]);
+  });
+
+  test('quota failure preserves recovery even if one release record was evicted', async ({ page, site }) => {
+    await page.goto(site.origin);
+    await prepare(page);
+    await expect(ready(page)).toBeVisible({ timeout: 30000 });
+    const [lost] = site.battle;
+    // Lose the recovery record too. Quota failure must preserve the last pin.
+    await page.evaluate(async ({ name, lost }) => {
+      const cache = await caches.open(name);
+      await cache.delete('/__recovery');
+      await cache.delete(lost);
+      navigator.storage.estimate = async () => ({ quota: 1, usage: 1 });
+    }, { name: site.cacheName, lost });
+    await activate(button(page, 'Verify and repair'));
+    await expect(page.getByText(/Not enough space/)).toBeVisible({ timeout: 30000 });
+    await page.context().setOffline(true);
+    await page.reload();
+    await expect(page.getByText(/Incomplete/)).toBeVisible();
+    await expect(ready(page)).toHaveCount(0);
+    await page.context().setOffline(false);
     site.requests.length = 0;
     await prepare(page);
     await expect(ready(page)).toBeVisible({ timeout: 30000 });
@@ -247,20 +320,7 @@ test.describe('installation failures', () => {
     await page.goto(site.origin);
     await prepare(page);
     await expect(ready(page)).toBeVisible({ timeout: 30000 });
-    site.fault((url, res, body) => {
-      if (url !== '/sw.js') return;
-      res.end(body.toString().replace(site.inventory.releaseId, 'a'.repeat(64)));
-      return true;
-    });
-    await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      registration.onupdatefound = () => {
-        const candidate = registration.installing;
-        candidate.onstatechange = () => { window.candidateState = candidate.state; };
-      };
-      await registration.update();
-    });
-    await expect.poll(() => page.evaluate(() => window.candidateState)).toBe('redundant');
+    await rejectUpdate(page, site);
     await page.context().setOffline(true);
     await page.reload();
     await expect(ready(page)).toBeVisible();
@@ -272,6 +332,28 @@ test.describe('installation failures', () => {
     site.fault(null);
     await page.reload();
     await expect(button(page, 'Prepare offline')).toBeEnabled();
+    await expect(ready(page)).toHaveCount(0);
+  });
+
+  test('blocked worker storage allows online navigation but still checks game assets', async ({ page, site }) => {
+    await page.goto(site.origin);
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+    });
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await page.context().serviceWorkers()[0].evaluate(() => {
+      self.caches.open = async () => { throw new DOMException('Blocked', 'SecurityError'); };
+    });
+    site.fault((url, res, body) => {
+      if (url === '/index.html') res.end(body.toString() + '<!-- changed -->');
+      else if (url === site.battle[0]) res.end(Buffer.alloc(body.length));
+      else return;
+      return true;
+    });
+    expect(await fetchOutcome(page, site.battle[0])).toBe('rejected');
+    expect(await (await page.reload()).text()).toContain('<!-- changed -->');
+    await expect(button(page, 'New Game')).toBeEnabled();
     await expect(ready(page)).toHaveCount(0);
   });
 
@@ -287,5 +369,60 @@ test.describe('installation failures', () => {
       await expect(ready(page)).toHaveCount(0);
       await expect(button(page, 'New Game')).toBeEnabled();
     });
+  }
+});
+
+test('interrupted repair keeps the shell and isolates the release across Chromium restarts', async ({ launchOptions }, info) => {
+  test.skip(info.project.name !== 'chromium');
+  const profile = await mkdtemp(join(tmpdir(), 'dragon-repair-'));
+  const downloads = [];
+  let damaged;
+  const site = await serveProduction((url, res, body) => {
+    if (res.req.headers['x-dragon-download']) {
+      downloads.push(url);
+      return url === damaged;
+    }
+    if (url === damaged) {
+      res.end(Buffer.alloc(body.length));
+      return true;
+    }
+  });
+  let context;
+  try {
+    context = await chromium.launchPersistentContext(profile, launchOptions);
+    const page = context.pages()[0];
+    await page.goto(site.origin);
+    await prepare(page);
+    await expect(ready(page)).toBeVisible({ timeout: 30000 });
+    const cache = 'dragon-chess-v1-' + site.inventory.releaseId;
+    const target = site.inventory.resources.find(r => r.category === 'battle').url;
+    damaged = target;
+    expect(await page.evaluate(async ([name, url]) => (await caches.open(name)).delete(url),
+      [cache, damaged])).toBe(true);
+    downloads.length = 0;
+    await button(page, 'Verify and repair').click();
+    await expect.poll(() => downloads, { timeout: 30000 }).toEqual([damaged]);
+    expect.soft(await fetchOutcome(page, damaged)).toBe('rejected');
+    await context.close();
+    await site.close();
+
+    context = await chromium.launchPersistentContext(profile, { ...launchOptions, offline: true });
+    const recovery = context.pages()[0];
+    expect((await recovery.goto(site.origin)).fromServiceWorker()).toBe(true);
+    await expect(recovery.getByText('Incomplete')).toBeVisible();
+    await expect(ready(recovery)).toHaveCount(0);
+    await expect(button(recovery, 'Prepare offline')).toBeEnabled();
+
+    downloads.length = 0;
+    damaged = undefined;
+    await site.restart();
+    await context.setOffline(false);
+    await prepare(recovery);
+    await expect(ready(recovery)).toBeVisible({ timeout: 30000 });
+    expect(downloads).toEqual([target]);
+  } finally {
+    await context?.close();
+    await site.close();
+    await rm(profile, { recursive: true, force: true });
   }
 });

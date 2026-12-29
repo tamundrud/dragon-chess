@@ -37,7 +37,7 @@ export async function resume(profile, options, attempts, releaseId) {
         step.stored = delivered.size;
         assert.equal(step.complete, target === all);
         assert.equal(step.stored, target);
-        assert.deepEqual(keys.filter(key => key !== '/__complete').sort(), [...delivered].sort());
+        assert.deepEqual(keys.filter(key => key !== '/__complete' && key !== '/__recovery').sort(), [...delivered].sort());
         assert.deepEqual(step.repeated, []);
       } finally { await context.close(); }
     }
