@@ -1,3 +1,4 @@
+import { Preparation } from '../offline/Preparation';
 import type { MouseEventHandler } from 'react';
 
 interface StartMenuProps {
@@ -17,6 +18,7 @@ export function StartMenu({ onStartGame, onOpenSettings }: StartMenuProps) {
         <button id="open-settings-btn" type="button" className="storybook-button" onClick={onOpenSettings}>
           Settings
         </button>
+        {import.meta.env.PROD && <Preparation />}
         {import.meta.env.DEV && <a href="/?preview=fireworm">Watch Fireworm’s capture</a>}
       </div>
     </main>
