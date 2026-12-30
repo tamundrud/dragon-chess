@@ -1,0 +1,117 @@
+{
+  "started": "2026-12-29T03:02:52.996Z",
+  "releaseId": "29c0e73486bffadd02b16219303f22845a167d05f96ed52704cf2e41022850ca",
+  "totalBytes": 34338412,
+  "options": {
+    "executablePath": "/usr/bin/chromium",
+    "args": [
+      "--disable-webgl"
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "node": "v24.19.0",
+  "workerSha256": "00e3018704b615d370ef57daa3077045718bb81d2aa2d28f0e573812101bbf70",
+  "errors": [],
+  "captures": [
+    {
+      "name": "pawn",
+      "line": "e4 d5 exd5",
+      "presentation": "board",
+      "skip": false,
+      "textures": [
+        "pawn-hooligan",
+        "pawn-meathead"
+      ],
+      "persistedVolume": "0.6"
+    }
+  ],
+  "before": {
+    "usage": 0,
+    "quota": 3135730482,
+    "overrideActive": false,
+    "usageBreakdown": [
+      {
+        "storageType": "file_systems",
+        "usage": 0
+      },
+      {
+        "storageType": "indexeddb",
+        "usage": 0
+      },
+      {
+        "storageType": "cache_storage",
+        "usage": 0
+      },
+      {
+        "storageType": "service_workers",
+        "usage": 0
+      }
+    ]
+  },
+  "installMs": 4361.53,
+  "after": {
+    "usage": 34422183,
+    "quota": 3135730482,
+    "overrideActive": false,
+    "usageBreakdown": [
+      {
+        "storageType": "file_systems",
+        "usage": 0
+      },
+      {
+        "storageType": "indexeddb",
+        "usage": 0
+      },
+      {
+        "storageType": "cache_storage",
+        "usage": 34402560
+      },
+      {
+        "storageType": "service_workers",
+        "usage": 19623
+      }
+    ]
+  },
+  "serverRefused": true,
+  "browser": "154.0.8037.57",
+  "localResponses": 36,
+  "offlineMenuMs": 1421.6,
+  "offlineReadyMs": 1813.9,
+  "failedSample": {
+    "phases": {
+      "preparing": 24115.4
+    },
+    "seen": [
+      "pawn-meathead",
+      "pawn-hooligan"
+    ],
+    "moves": [
+      {
+        "at": 15950.9,
+        "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+      },
+      {
+        "at": 20055.6,
+        "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+      }
+    ],
+    "start": 10876.6,
+    "ready": 12544.8,
+    "initial": {
+      "keys": 41,
+      "rgbaBytes": 85811480
+    },
+    "tap": 24075.5,
+    "visual": 25091.6,
+    "skip": 25091.6,
+    "actor": 25091.6,
+    "both": 25091.6
+  },
+  "failure": "page.waitForFunction: Timeout 30000ms exceeded.\n    at capture (/workspace/dragon-chess/scripts/offline/o3.mjs:107:16)\n    at async play (/workspace/dragon-chess/scripts/offline/o3.mjs:178:9)\n    at async file:///workspace/dragon-chess/scripts/offline/o3.mjs:197:3"
+}

@@ -1,0 +1,10 @@
+{
+  "js": "text/javascript",
+  "css": "text/css",
+  "html": "text/html",
+  "json": "application/json",
+  "webmanifest": "application/manifest+json",
+  "mp3": "audio/mpeg",
+  "png": "image/png",
+  "webp": "image/webp"
+}

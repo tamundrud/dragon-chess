@@ -1,0 +1,12 @@
+{
+  "releaseId": "0c649fb4fd5d0738ae9eebdc4b3f8c2a37e0f3ea641e374118ce870783e5dd94",
+  "attempts": [
+    {
+      "target": 12,
+      "repeated": [],
+      "complete": false,
+      "stored": 0
+    }
+  ],
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 12\n\n    at resume (file:///workspace/dragon-chess/scripts/offline/o3-resume.mjs:39:16)\n    at async file:///workspace/dragon-chess/[eval1]:6:3"
+}

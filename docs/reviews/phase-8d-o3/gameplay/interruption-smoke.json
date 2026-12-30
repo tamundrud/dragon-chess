@@ -1,0 +1,10 @@
+{
+  "releaseId": "0c649fb4fd5d0738ae9eebdc4b3f8c2a37e0f3ea641e374118ce870783e5dd94",
+  "attempts": [
+    {
+      "target": 12,
+      "repeated": []
+    }
+  ],
+  "failure": "locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.\n    at resume (/workspace/dragon-chess/scripts/offline/o3-resume.mjs:26:82)\n    at async file:///workspace/dragon-chess/[eval1]:6:3"
+}

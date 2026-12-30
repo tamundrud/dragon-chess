@@ -68,6 +68,9 @@ export function productionPackage(): Plugin {
         copyFileSync('public' + url, dest);
       }
       const result = inventory(dir, entries);
+      const types = readFileSync('src/offline/media.json', 'utf8');
+      const worker = readFileSync('scripts/package/worker.js', 'utf8');
+      writeFileSync(join(dir, 'sw.js'), `const release = ${JSON.stringify(result)};\nconst types = ${types};\n${worker}`);
       writeFileSync(join(dir, 'inventory.json'), JSON.stringify(result, null, 2) + '\n');
     },
   };

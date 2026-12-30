@@ -34,7 +34,7 @@ for (const suffix of ['js', 'css']) {
   assert.equal(matches.length, 1, `Expected one Vite ${suffix} entry`);
   expected.set(matches[0], 'shell');
 }
-assert.deepEqual(urls.sort(), [...expected.keys(), '/inventory.json'].sort(), 'Unexpected or missing output');
+assert.deepEqual(urls.sort(), [...expected.keys(), '/inventory.json', '/sw.js'].sort(), 'Unexpected or missing output');
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const transfer = { gzip6: 0, gzip9: 0 };
@@ -56,11 +56,13 @@ const releaseId = hash(JSON.stringify({ version: 1, resources }));
 const inventory = measure('/inventory.json');
 assert.deepEqual(JSON.parse(inventory), { version: 1, releaseId, totalBytes, resources });
 
+const worker = measure('/sw.js');
+assert.equal(worker.toString(), `const release = ${JSON.stringify(JSON.parse(inventory))};\nconst types = ${readFileSync('src/offline/media.json', 'utf8')};\n${readFileSync('scripts/package/worker.js', 'utf8')}`);
 const categories = Object.fromEntries(Object.entries(Object.groupBy(resources, file => file.category))
   .map(([name, files]) => [name, { count: files.length, bytes: files.reduce((sum, f) => sum + f.bytes, 0) }]));
 const changed = gameplay.filter(old => resources.find(file => file.url === old.url).sha256 !== old.sha256);
 console.log(JSON.stringify({
   releaseId, resources: resources.length, totalBytes,
-  inventoryBytes: inventory.length, installationBytes: totalBytes + inventory.length,
+  inventoryBytes: inventory.length, workerBytes: worker.length, installationBytes: totalBytes + inventory.length + worker.length,
   ...transfer, categories, changedSinceO1: changed.map(file => file.url),
 }, null, 2));
