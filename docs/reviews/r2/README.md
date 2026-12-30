@@ -1,6 +1,14 @@
 # R2 defender audit
 
 Base `d1be3a8` (PR #35). Owner visual acceptance pending. Release remains on hold.
+## Visual evidence
+
+[Defenders before and after](defenders.jpg) · [Mogadon before and after](mogadon.jpg)
+
+[Board contact sheet](board.jpg) · [Arena contact sheet](arena.jpg)
+
+[Mogadon portrait](portrait.mp4) · [Mogadon landscape](landscape.mp4)
+
 
 ## Coverage matrix
 
