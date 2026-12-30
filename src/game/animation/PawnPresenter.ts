@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
-import { resolveFirewormDefender, defenderFlipX } from './firewormDefender';
-import { pawnAttacker, pawnDefender, pawnFacesLeft, pawnRookDefender, pawnTexture, PAWN_FOOTLINE, PAWN_FRAME_SIZE } from './pawnAssets';
+import { readyDefender, defenderFlipX, isWideDragon } from './firewormDefender';
+import { pawnAttacker, pawnDefender, pawnFacesLeft, pawnTexture, PAWN_FOOTLINE, PAWN_FRAME_SIZE } from './pawnAssets';
 import { ATTACK_ART_WIDTH } from './attackLayout';
 import type { AttackContext, AttackDefinition, AttackLifecycleState, AttackPlaybackSettings, AttackPresenter } from './attackTypes';
 
@@ -87,21 +87,17 @@ export class PawnPresenter implements AttackPresenter {
     const contactY = (style.contact.y - PAWN_FOOTLINE) * ACTOR_SCALE;
     const contactReach = (style.contact.x - PAWN_FRAME_SIZE / 2) * ACTOR_SCALE;
 
-    const defenderId = context.defenderCharacterId;
     const oppositePawn = pawnDefender(context);
-    const fallback = resolveFirewormDefender(context, scene.textures.exists(`bishop-${defenderId}-ready`),
-      scene.textures.exists(`batch5-${defenderId}-ready`));
+    const fallback = readyDefender(context, key => scene.textures.exists(key));
     const illustratedPawn = oppositePawn && scene.textures.exists(pawnTexture(oppositePawn));
-    const fireworm = fallback.type === 'r' && fallback.color === 'w' && defenderId === 'fireworm';
-    const rook = pawnRookDefender(context);
-    const rookTexture = rook && scene.textures.exists(`batch4-${rook}-ready`) ? `batch4-${rook}-ready` : undefined;
-    const texture = illustratedPawn ? pawnTexture(oppositePawn) : fireworm ? 'fireworm-ready' : rookTexture ?? fallback.texture;
-    let defenderHeight = fallback.type === 'r' ? 260 : 235;
+    const texture = illustratedPawn ? pawnTexture(oppositePawn)
+      : oppositePawn === 'hooligan' ? undefined : fallback.texture;
+    let defenderHeight = isWideDragon(fallback) ? 200 : fallback.type === 'r' ? 260 : 235;
     let targetEdge: number;
     if (texture) {
       const defenderArt = scene.add.image(0, 0, texture, illustratedPawn ? 0 : fallback.frame)
         .setOrigin(0.5, illustratedPawn ? PAWN_ORIGIN : 0.94)
-        .setFlipX(defenderFlipX(fireworm || illustratedPawn ? 1 : fallback.facing ?? 1, START_X, DEFENDER_X));
+        .setFlipX(defenderFlipX(illustratedPawn ? 1 : fallback.facing ?? 1, START_X, DEFENDER_X));
       if (illustratedPawn) {
         defenderArt.setScale(oppositePawn === 'meathead' ? 0.65 : 0.59);
         defenderHeight = defenderArt.displayHeight * PAWN_ORIGIN;
@@ -146,7 +142,7 @@ export class PawnPresenter implements AttackPresenter {
 
     this.attackerLabel.setText(style.label);
     this.defenderLabel.setText(illustratedPawn ? FACTIONS[oppositePawn].label
-      : fireworm ? 'FIREWORM · ROOK' : fallback.label.replace('\nART PLACEHOLDER', ''));
+      : fallback.label.replace('\nART PLACEHOLDER', ''));
     this.status.setText('Getting ready…');
 
     let approach: Phaser.Tweens.Tween | undefined;

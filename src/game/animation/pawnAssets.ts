@@ -24,12 +24,6 @@ export function pawnFacesLeft(context: AttackContext): boolean {
   return context.moveFrom[0] > (context.defenderSquare ?? context.moveTo)[0];
 }
 
-export function pawnRookDefender(context: AttackContext): 'hookfang' | 'common_or_garden' | undefined {
-  if (context.defenderPieceType !== 'r') return;
-  if (context.defenderColor === 'w' && context.defenderCharacterId === 'hookfang') return 'hookfang';
-  if (context.defenderColor === 'b' && context.defenderCharacterId === 'common_or_garden') return 'common_or_garden';
-}
-
 export function pawnAtlas(faction: PawnFaction): BattleImage {
   const key = pawnTexture(faction);
   return {

@@ -110,7 +110,7 @@ describe('scene battle requests', () => {
     const source = { width: 100, height: 724 };
     const frames = new Set<string>();
     const texture = { getSourceImage: () => source, has: (id: string) => frames.has(id), add: (id: string) => frames.add(id) };
-    const textures = { exists: (key: string) => key === 'knight-driller_dragon', get: () => texture };
+    const textures = { exists: (key: string) => key === 'knight-driller_dragon' || key === 'batch4-hookfang-ready', get: () => texture };
     const coordinator = new BattleAssetCoordinator({ textures } as unknown as Phaser.Scene);
     const done = vi.fn();
     coordinator.prepareEager();
@@ -293,4 +293,8 @@ describe('eager preparation', () => {
     expect(raider).toHaveBeenCalledWith('defender', 0, 0, 0, 545, 515);
     expect(drawImage).toHaveBeenCalledTimes(3);
   });
+});
+
+it.each([['fireworm','common_or_garden'],['mogadon','hookfang']])('loads the optional rook for %s', (actor,id) => {
+  expect(capture(actor,id).images).toContainEqual(expect.objectContaining({key:`batch4-${id}-ready`,optional:true}));
 });
