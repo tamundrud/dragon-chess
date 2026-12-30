@@ -48,11 +48,23 @@ it('honours reduced motion and disabled animations, and cancels on unmount', () 
   act(() => store.update({ reducedMotion: false, animationEnabled: false }));
   expect(speed()).toBe('instant');
   act(() => store.update({ animationEnabled: true, animationMode: 'fast' }));
-  expect(speed()).toBe('fast');
-  const fast = schedule.mock.calls.findIndex(([, delay]) => delay === 2000);
-  expect(fast).toBeGreaterThanOrEqual(0);
-  const timer = schedule.mock.results[fast].value;
-  expect(cancel).not.toHaveBeenCalledWith(timer);
+  expect(speed()).toBe('instant');
+  expect(schedule.mock.calls.filter(([, delay]) => delay === 3600)).toHaveLength(1);
+  const timer = schedule.mock.results[schedule.mock.calls.findIndex(([, delay]) => delay === 3600)].value;
   view.unmount();
   expect(cancel).toHaveBeenCalledWith(timer);
+});
+
+it('stops motion permanently without extending a fast result', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const store = SettingsStore.getInstance();
+  store.update({ animationMode: 'fast', animationEnabled: true, reducedMotion: false });
+  const view = render(<GameFinale status={mate} factionName={factionName} />);
+  expect(view.container.firstElementChild?.getAttribute('data-speed')).toBe('fast');
+  act(() => vi.advanceTimersByTime(900));
+  act(() => store.update({ animationEnabled: false }));
+  act(() => store.update({ animationEnabled: true }));
+  expect(view.container.firstElementChild?.getAttribute('data-speed')).toBe('instant');
+  act(() => vi.advanceTimersByTime(1100));
+  expect(view.container.textContent).toBe('');
 });

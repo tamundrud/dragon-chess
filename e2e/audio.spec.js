@@ -1,4 +1,4 @@
-import { activate, expect, expectTurn, openGame, tapSquare, test } from './helpers.js';
+import { activate, captureScreenshot, expect, expectTurn, openGame, tapSquare, test } from './helpers.js';
 
 test.describe.configure({ timeout: 240_000 });
 
@@ -113,12 +113,14 @@ test('Skip stops Fireworm and commits once while ambience keeps playing', async 
   await expectTurn(page, 'white');
 });
 
-test('checkmate supersedes check and Restart cancels the victory voice', async ({ page }) => {
+test('checkmate supersedes check and Restart cancels the victory voice', async ({ page }, info) => {
   await observeAudio(page);
   await openGame(page, { pausedClock: true });
   await expect.poll(() => events(page, 'decode', 'victory')).toBe(1);
   await playSquares(page, ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4']);
   await expect(page.getByRole('status')).toHaveText('Meatheads win by checkmate');
+  await expect(page.locator('.game-finale[data-side=b]')).toContainText('Meatheads win!');
+  await captureScreenshot(page, info, 'meatheads');
   expect(await events(page, 'start', 'check')).toBe(0);
   expect(await events(page, 'start', 'mate')).toBe(1);
   expect(await events(page, 'start', 'victory')).toBe(1);
@@ -126,6 +128,7 @@ test('checkmate supersedes check and Restart cancels the victory voice', async (
   await activate(page.getByRole('button', { name: 'Restart' }));
   await expectTurn(page, 'white');
   expect(await events(page, 'stop', 'victory')).toBe(1);
+  await expect(page.locator('.game-finale')).toHaveCount(0);
 });
 
 test('a late move sample stays silent while the move commits', async ({ page }) => {
@@ -178,3 +181,43 @@ test('backgrounding stops ambience and foregrounding restores one loop', async (
   await expect.poll(() => events(page, 'start', 'harbor')).toBe(harbor + 2);
   expect(await events(page, 'start', 'hearth')).toBe(3);
 });
+
+for (const skip of [false, true]) {
+  test(`capture mate celebrates once after ${skip ? 'Skip' : 'completion'}`, async ({ page }, info) => {
+    await observeAudio(page);
+    await openGame(page, { pausedClock: true });
+    await expect.poll(() => events(page, 'decode', 'victory')).toBe(1);
+    await playSquares(page, ['e2','e4','e7','e5','f1','c4','b8','c6','d1','h5','g8','f6','h5','f7']);
+    const ui = page.locator('#game-ui');
+    const finale = page.locator('.game-finale');
+    await expect(ui).toHaveAttribute('data-attack-state', 'preparing');
+    await expect(finale).toHaveCount(0);
+    expect(await events(page, 'start', 'victory')).toBe(0);
+    if (skip) {
+      await page.keyboard.press('Escape');
+      await page.clock.runFor(32);
+    } else {
+      const phases = new Set();
+      for (let i = 0; i < 60; i++) {
+        await page.clock.runFor(100);
+        const phase = await ui.getAttribute('data-attack-state');
+        if (phase === 'idle') break;
+        phases.add(phase);
+        await expect(finale).toHaveCount(0);
+      }
+      expect(phases.has('impact')).toBe(true);
+    }
+    await expect(ui).toHaveAttribute('data-attack-state', 'idle');
+    await expect(finale).toContainText('Hairy Hooligans win!');
+    await expect(page.getByRole('status')).toHaveText('Hairy Hooligans win by checkmate');
+    await finale.evaluate(el => el.getAnimations({ subtree: true }).forEach(a => {
+      a.pause();
+      a.currentTime = 1150;
+    }));
+    await captureScreenshot(page, info, 'hooligans');
+    await page.clock.fastForward(3700);
+    await expect(finale).toHaveCount(0);
+    expect(await events(page, 'start', 'victory')).toBe(1);
+    expect(await events(page, 'start', 'mate')).toBe(1);
+  });
+}

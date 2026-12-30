@@ -36,7 +36,7 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
     const unsubAttack = AttackDirector.getInstance().subscribe((state, context) => {
       setAttackState(state);
       setAttackLabel(context && state !== 'idle'
-        ? `${CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName ?? 'Attacker'} captures ${resolveFirewormDefender(context).label.toLowerCase()}` : '');
+        ? `${CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName ?? 'Attacker'} captures ${resolveFirewormDefender(context).label.split('\n')[0].toLowerCase()}` : '');
     });
 
     return () => {
@@ -131,7 +131,7 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
         <div className="chess-game-stage">
           <div id="phaser-container" ref={containerRef} />
           {isGameReady && attackState === 'idle' && status.isGameOver && (
-            <GameFinale key={status.fen} status={status} factionName={factionName} />
+            <GameFinale status={status} factionName={factionName} />
           )}
           {!isGameReady && <div role="status" className="chess-game-loading">Getting the board ready…</div>}
         </div>

@@ -15,8 +15,11 @@ export function GameFinale({ status, factionName }: FinaleProps) {
   const [settings] = useSettings();
   const [finished, setFinished] = useState(false);
   const winner = status.status === 'checkmate' ? status.winner : undefined;
-  const speed = !settings.animationEnabled || settings.reducedMotion
-    ? 'instant' : settings.animationMode;
+  // One deadline per result. Motion may stop, but never restart mid-celebration.
+  const [speed] = useState(settings.animationMode);
+  const staticOnly = !settings.animationEnabled || settings.reducedMotion || settings.animationMode === 'instant';
+  const [stopped, setStopped] = useState(staticOnly);
+  if (staticOnly && !stopped) setStopped(true);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setFinished(true), speed === 'fast' ? 2000 : 3600);
@@ -26,7 +29,7 @@ export function GameFinale({ status, factionName }: FinaleProps) {
   if (finished) return null;
 
   return (
-    <div className="game-finale" data-side={winner ?? 'draw'} data-speed={speed} aria-hidden="true">
+    <div className="game-finale" data-side={winner ?? 'draw'} data-speed={stopped || staticOnly ? 'instant' : speed} aria-hidden="true">
       <div className="finale-banner">
         {winner ? (
           <div className="finale-crest">

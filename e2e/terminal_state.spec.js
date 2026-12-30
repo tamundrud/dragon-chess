@@ -31,6 +31,7 @@ for (const recovery of ['Restart', 'New Game']) {
     await expect(banner).toHaveText('Draw');
     await expect(undo).toBeDisabled();
     await expect(page.locator('#game-ui')).toHaveAttribute('data-attack-state', 'idle');
+    await expect(page.locator('.game-finale[data-side=draw]')).toContainText('Draw');
     await captureScreenshot(page, testInfo, 'draw-after-e4-attempt');
 
     if (recovery === 'Restart') {
