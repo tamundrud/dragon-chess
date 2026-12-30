@@ -6,6 +6,7 @@ import { AttackRegistry } from '../game/animation/AttackRegistry';
 const cases = ['mogadon', 'valhallarama', 'hairy_scary_librarian'] as const;
 describe.each(cases)('%s capture lifecycle', id => {
   let presenter: Batch5Presenter;
+  const defenderSize = vi.fn();
   beforeEach(() => {
     vi.useFakeTimers();
     function object() {
@@ -14,15 +15,29 @@ describe.each(cases)('%s capture lifecycle', id => {
       return value;
     }
     const scene = {
+      textures: { exists: (key:string) => key === 'bishop-killer-ready' },
       add: Object.fromEntries(['container','image','text','ellipse','rectangle','star','graphics'].map(name => [name,object])),
       time:{delayedCall:(delay:number,callback:()=>void)=>{const timer=setTimeout(callback,delay);return {remove:()=>clearTimeout(timer)};}},
       tweens:{add:()=>({remove:()=>{}})},
     } as unknown as Phaser.Scene;
+    scene.add.image = ((_x:number, _y:number, key:string) => {
+      const image = object();
+      if (key === 'bishop-killer-ready') image.setDisplaySize = (...args:number[]) => {
+        defenderSize(...args);
+        return image;
+      };
+      return image;
+    }) as unknown as typeof scene.add.image;
     presenter = new Batch5Presenter(scene, object() as unknown as Phaser.GameObjects.Container,
       object() as unknown as Phaser.GameObjects.Text, object() as unknown as Phaser.GameObjects.Text, object() as unknown as Phaser.GameObjects.Text);
   });
   afterEach(()=>{presenter?.cleanup();vi.useRealTimers();});
   const context={moveFrom:'a1',moveTo:'a2',attackerCharacterId:id,defenderCharacterId:'rival_generic',defenderPieceType:'p' as const,defenderColor:'b' as const,attackDefinitionId:'generic_strike'};
+  if (id === 'valhallarama') it('renders Killer at full defender weight without stretching', () => {
+    presenter.playAttack({...context, defenderCharacterId:'killer', defenderPieceType:'b'},
+      AttackRegistry.getInstance().getById('generic_strike')!, {durationScale:1,reducedMotion:false}, () => {}, () => {});
+    expect(defenderSize).toHaveBeenCalledWith(300,200);
+  });
   it.each([[1,false,4200],[0.35,false,1470],[1,true,1000]] as const)('completes once at speed %s reduced %s',(durationScale,reducedMotion,duration)=>{
     const phases:string[]=[];const done=vi.fn();
     presenter.playAttack(context,AttackRegistry.getInstance().getById('generic_strike')!,{durationScale,reducedMotion},p=>phases.push(p),done);
@@ -53,7 +68,7 @@ describe.each(cases)('%s return after resize', id => {
       return value;
     }
     const scene={add:Object.fromEntries(['container','image','text','ellipse','rectangle','star','graphics'].map(name=>[name,(x?:number,y?:number)=>{
-      const value=object(x,y);if(name==='container'&&x===245)actors.push(value as unknown as typeof actors[number]);return value;
+      const value=object(x,y);if(name==='container'&&x===(id==='mogadon'?195:245))actors.push(value as unknown as typeof actors[number]);return value;
     }])),time:{delayedCall:(delay:number,callback:()=>void)=>{const timer=setTimeout(callback,delay);return {remove:()=>clearTimeout(timer)};}},
     tweens:{add:(config:Record<string,unknown>)=>{
       let removed=false;const targets=Array.isArray(config.targets)?config.targets:[config.targets];

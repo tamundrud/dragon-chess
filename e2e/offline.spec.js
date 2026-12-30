@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { activate, captureScreenshot, expect, expectFits, test as base } from './helpers.js';
+import { activate, tapSquare, expectTurn, captureScreenshot, expect, expectFits, test as base } from './helpers.js';
 import { serveProduction } from '../scripts/offline/o3-server.mjs';
 
 // Real origin, worker and Cache Storage. Page routing cannot reliably fault
@@ -77,6 +77,28 @@ test('prepare in this browser, then launch without rehashing game files', async 
   await page.reload();
   await expect(ready(page)).toBeVisible();
   expect(await page.evaluate(() => window.hashSizes.length)).toBeLessThan(3);
+
+  // Exercise a cold optional defender request after a fully offline relaunch.
+  if (info.project.name === 'chromium') {
+    await activate(button(page, 'New Game'));
+    const ui = page.locator('#game-ui');
+    await expect(ui).toHaveAttribute('data-game-ready', 'true', { timeout: 30000 });
+    for (const move of ['e2e4','h7h6','d1h5','b7b6','h5h6','c7c6']) {
+      await tapSquare(page, move.slice(0,2));
+      await tapSquare(page, move.slice(2));
+      await expect(ui).toHaveAttribute('data-attack-state', 'idle', { timeout: 15000 });
+    }
+    const image = page.waitForResponse('**/art/batch4/common_or_garden-ready.webp');
+    await tapSquare(page, 'h6');
+    await tapSquare(page, 'h8');
+    const response = await image;
+    expect(response.fromServiceWorker()).toBe(true);
+    expect(response.ok()).toBe(true);
+    await expect(ui).toHaveAttribute('data-attack-state', 'attacking');
+    await captureScreenshot(page, info, 'offline-garden');
+    await expect(ui).toHaveAttribute('data-attack-state', 'idle', { timeout: 15000 });
+    await expectTurn(page, 'black');
+  }
 });
 
 test.describe('installation failures', () => {

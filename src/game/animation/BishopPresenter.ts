@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
 import { CharacterRegistry } from '../characters/CharacterRegistry';
-import { defenderFlipX, resolveFirewormDefender } from './firewormDefender';
+import { defenderFlipX, readyDefender, defenderDimensions, defenderX } from './firewormDefender';
 import { bishopImpact } from './bishopImpact';
 import { createFirewormBreath } from './firewormEffects';
-import { KNIGHTS } from './knightAssets';
 import { BISHOPS, bishopHeightRatio, type BishopId } from './bishopAssets';
 import type { AttackContext, AttackDefinition, AttackLifecycleState, AttackPlaybackSettings, AttackPresenter } from './attackTypes';
 
@@ -30,21 +29,12 @@ export class BishopPresenter implements AttackPresenter {
     const poses = poseNames.map((pose, i) => scene.add.image(0, 0, `bishop-${id}-${pose}`)
       .setDisplaySize(width, width * ratio).setOrigin(0.5, 0.94).setAlpha(i === 0 ? 1 : 0));
     dragon.add(poses);
-    const fallback = resolveFirewormDefender(context, scene.textures?.exists(`bishop-${context.defenderCharacterId}-ready`) ?? false, scene.textures?.exists(`batch5-${context.defenderCharacterId}-ready`) ?? false);
-    const defenderCharacter = CharacterRegistry.getInstance().getById(context.defenderCharacterId);
-    const matchingDefender = defenderCharacter?.pieceType === fallback.type &&
-      defenderCharacter.faction === (fallback.color === 'w' ? 'light' : 'dark');
-    const knightDefender = KNIGHTS.some(knight => knight === context.defenderCharacterId) && matchingDefender && fallback.type === 'n';
-    const appearance = matchingDefender && context.defenderCharacterId === 'fireworm'
-      ? { ...fallback, label:'FIREWORM · ROOK', texture:'fireworm-ready', frame:undefined, facing:1 as const }
-      : context.defenderCharacterId === 'viking_warrior' && fallback.type === 'p' && fallback.color === 'w'
-        ? { ...fallback, label:'HOOLIGAN WARRIOR · PAWN', texture:'knight-hooligan', facing:1 as const } : fallback;
-    const targetX = id === 'killer' ? 580 : 650;
+    const appearance = readyDefender(context, key => scene.textures?.exists(key) ?? false);
+    const targetX = defenderX(appearance, id === 'killer' ? 580 : 650);
     const target = scene.add.container(targetX, 490);
-    const targetSize = appearance.type === 'r' || (appearance.type === 'n' && knightDefender) ? 275 : 215;
+    const targetSize = appearance.type === 'r' || (appearance.type === 'n' && appearance.texture) ? 275 : 215;
     if (appearance.texture) target.add(scene.add.image(0, 0, appearance.texture, appearance.frame)
-      .setDisplaySize(targetSize / (appearance.heightRatio ?? 1), appearance.type === 'b' && BISHOPS.some(id => id === context.defenderCharacterId)
-        ? targetSize * bishopHeightRatio(context.defenderCharacterId as BishopId) : targetSize).setOrigin(0.5, 0.94).setFlipX(defenderFlipX(appearance.facing!, 245, 650)));
+      .setDisplaySize(...defenderDimensions(appearance, targetSize)).setOrigin(0.5, 0.94).setFlipX(defenderFlipX(appearance.facing!, 245, targetX)));
     else {
       target.add(scene.add.ellipse(0, -90, 140, 165, appearance.color === 'b' ? 0x345c75 : 0xc39647, 0.95));
       target.add(scene.add.text(0, -95, appearance.type.toUpperCase(), { fontSize:'72px', color:'#fff4da', fontFamily:'Georgia' }).setOrigin(0.5));
