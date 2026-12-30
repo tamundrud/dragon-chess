@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronsUp, Diamond, RotateCcw, Undo2 } from 'lucide-react';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, GameStatus, PieceColor } from '../chess/chessTypes';
+import { GameFinale } from './GameFinale';
 import { PhaserGameManager } from '../game/PhaserGameManager';
 import { AudioController } from '../game/audio/AudioController';
 import { AttackDirector } from '../game/animation/AttackDirector';
@@ -129,6 +130,9 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
       <main className="chess-game-board">
         <div className="chess-game-stage">
           <div id="phaser-container" ref={containerRef} />
+          {isGameReady && attackState === 'idle' && status.isGameOver && (
+            <GameFinale key={status.fen} status={status} factionName={factionName} />
+          )}
           {!isGameReady && <div role="status" className="chess-game-loading">Getting the board ready…</div>}
         </div>
         {(['b', 'w'] as const).map(color => {
