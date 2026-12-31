@@ -122,6 +122,15 @@ export class PhaserGameManager {
     this.onReadyCallback?.();
   }
 
+  public lastMoveCenter() {
+    const point = this.boardScene?.lastMoveCenter();
+    if (!point || !this.game) return;
+    const { x, y } = point;
+    const bounds = this.game.canvas.getBoundingClientRect();
+    const size = this.game.scale.gameSize;
+    return { x: bounds.left + x * bounds.width / size.width, y: bounds.top + y * bounds.height / size.height };
+  }
+
   public onReady(callback: () => void): () => void {
     if (this.destroyed) return () => {};
     this.onReadyCallback = callback;

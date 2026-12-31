@@ -1,7 +1,8 @@
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SettingsStore } from '../settings/SettingsStore';
 import type { GameStatus, PieceColor } from '../chess/chessTypes';
+import { AudioController } from '../game/audio/AudioController';
 import { GameFinale } from './GameFinale';
 
 const mate: GameStatus = {
@@ -16,55 +17,85 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it.each(['w', 'b'] as const)('celebrates the winner %s once and clears', winner => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  const status: GameStatus = { ...mate, winner, turn: winner === 'w' ? 'b' : 'w' };
-  const view = render(<GameFinale status={status} factionName={factionName} />);
-  expect(view.container.textContent).toContain(factionName(winner) + ' win!');
-  expect(view.container.querySelector('.finale-crest')).toBeTruthy();
-  act(() => vi.advanceTimersByTime(3600));
-  view.rerender(<GameFinale status={{ ...status }} factionName={factionName} />);
-  expect(view.container.textContent).toBe('');
-});
+const actions = { onMenu: vi.fn(), onReplay: vi.fn(), origin: () => undefined, factionName };
 
-it.each(['stalemate', 'draw', 'threefold_repetition', 'insufficient_material'] as const)(
-  'shows a neutral result for %s', status => {
-    const result = { ...mate, status, winner: undefined, inCheck: false };
-    const view = render(<GameFinale status={result} factionName={factionName} />);
-    expect(view.container.textContent).toContain(status === 'stalemate' ? 'Stalemate' : 'Draw');
-    expect(view.container.querySelector('.finale-crest')).toBeNull();
-  },
-);
-
-it('honours reduced motion and disabled animations, and cancels on unmount', () => {
+function mountVictory(status = mate) {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const schedule = vi.spyOn(window, 'setTimeout');
   const cancel = vi.spyOn(window, 'clearTimeout');
-  const store = SettingsStore.getInstance();
-  store.update({ reducedMotion: true });
-  const view = render(<GameFinale status={mate} factionName={factionName} />);
-  const speed = () => view.container.firstElementChild?.getAttribute('data-speed');
-  expect(speed()).toBe('instant');
-  act(() => store.update({ reducedMotion: false, animationEnabled: false }));
-  expect(speed()).toBe('instant');
-  act(() => store.update({ animationEnabled: true, animationMode: 'fast' }));
-  expect(speed()).toBe('instant');
-  expect(schedule.mock.calls.filter(([, delay]) => delay === 3600)).toHaveLength(1);
-  const timer = schedule.mock.results[schedule.mock.calls.findIndex(([, delay]) => delay === 3600)].value;
-  view.unmount();
-  expect(cancel).toHaveBeenCalledWith(timer);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const view = render(<GameFinale status={status} {...actions} />);
+  fireEvent.load(view.container.querySelector('img')!);
+  const deadline = schedule.mock.calls.findIndex(([, ms]) => ms === 5600 || ms === 2800);
+  expect(deadline).toBeGreaterThanOrEqual(0);
+  return { ...view, expectCancelled: () => expect(cancel).toHaveBeenCalledWith(schedule.mock.results[deadline].value) };
+}
+
+it.each(['w', 'b'] as const)('celebrates %s once, then holds until action', winner => {
+  const status: GameStatus = { ...mate, winner, turn: winner === 'w' ? 'b' : 'w' };
+  const view = mountVictory(status);
+  act(() => vi.advanceTimersByTime(5500));
+  expect(view.getByText('Skip')).toBe(document.activeElement);
+  act(() => vi.advanceTimersByTime(100));
+  expect(view.getByText('Play Again')).toBe(document.activeElement);
+  view.rerender(<GameFinale status={{ ...status }} {...actions} />);
+  expect(view.getByText('Play Again')).toBe(document.activeElement);
+  act(() => vi.advanceTimersByTime(60000));
+  expect(view.getByText(factionName(winner) + ' win!')).toBeTruthy();
+  expect(view.getByText('Play Again')).toBe(document.activeElement);
+  expect(view.getByText('Main Menu')).toBeTruthy();
 });
 
-it('stops motion permanently without extending a fast result', () => {
+it.each([
+  ['stalemate', 'Stalemate'],
+  ['draw', 'Draw by the fifty-move rule'],
+  ['threefold_repetition', 'Draw by threefold repetition'],
+  ['insufficient_material', 'Draw by insufficient material'],
+] as const)(
+  'shows a neutral result for %s', (status, reason) => {
+    const result = { ...mate, status, winner: undefined, inCheck: false };
+    const view = render(<GameFinale status={result} {...actions} />);
+    expect(view.getByText(reason)).toBeTruthy();
+    expect(view.container.querySelector('dialog')).toBeNull();
+  },
+);
+
+it('latches reduced motion and cancels the deadline', () => {
+  const view = mountVictory();
+  act(() => SettingsStore.getInstance().update({ reducedMotion: true }));
+  act(() => SettingsStore.getInstance().update({ reducedMotion: false }));
+  expect(view.getByText('Play Again')).toBeTruthy();
+  view.expectCancelled();
+});
+
+it('cancels a fast result on unmount', () => {
+  SettingsStore.getInstance().update({ animationMode: 'fast' });
+  const view = mountVictory();
+  act(() => vi.advanceTimersByTime(2700));
+  expect(view.getByText('Skip')).toBeTruthy();
+  view.unmount();
+  view.expectCancelled();
+});
+
+it('settles silently when the image stalls and never restarts after a late load', () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  const store = SettingsStore.getInstance();
-  store.update({ animationMode: 'fast', animationEnabled: true, reducedMotion: false });
-  const view = render(<GameFinale status={mate} factionName={factionName} />);
-  expect(view.container.firstElementChild?.getAttribute('data-speed')).toBe('fast');
-  act(() => vi.advanceTimersByTime(900));
-  act(() => store.update({ animationEnabled: false }));
-  act(() => store.update({ animationEnabled: true }));
-  expect(view.container.firstElementChild?.getAttribute('data-speed')).toBe('instant');
-  act(() => vi.advanceTimersByTime(1100));
-  expect(view.container.textContent).toBe('');
+  const view = render(<GameFinale status={mate} {...actions} />);
+  expect(view.getByText('Skip')).toBeTruthy();
+  act(() => vi.advanceTimersByTime(2500));
+  fireEvent.load(view.container.querySelector('img')!);
+  expect(view.getByText('Play Again')).toBe(document.activeElement);
+  expect(view.queryByText('Skip')).toBeNull();
+});
+
+it('cancels the mate signal on early Skip and ignores a late image', () => {
+  const audio = AudioController.getInstance();
+  const stop = vi.spyOn(audio, 'stopFinale');
+  const play = vi.spyOn(audio, 'playFinale');
+  const view = render(<GameFinale status={mate} {...actions} />);
+  fireEvent.click(view.getByText('Skip'));
+  fireEvent.load(view.container.querySelector('img')!);
+  expect(stop).toHaveBeenCalledOnce();
+  expect(play).not.toHaveBeenCalled();
+  expect(view.getByText('Play Again')).toBe(document.activeElement);
+  expect(fireEvent.keyDown(document.activeElement!, { key: 'Enter', repeat: true })).toBe(false);
 });

@@ -8,9 +8,9 @@ import { battleUrls, audioUrls, boardUrls } from '../../scripts/package/gameplay
 
 describe('production package', () => {
   it('covers all roster combinations, board frames and audio including loops', () => {
-    expect(new Set(battleUrls()).size).toBe(52);
+    expect(new Set(battleUrls()).size).toBe(54);
     expect(boardUrls()).toHaveLength(2);
-    expect(audioUrls()).toHaveLength(36);
+    expect(audioUrls()).toHaveLength(39);
   });
 
   it('is order independent and binds equal-length content changes to the release', () => {

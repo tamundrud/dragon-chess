@@ -109,9 +109,10 @@ core = {
                               (.12, ring(.32, 466.16, 9, 'metal'), .52)]), -15),
     'mate': (composite(.82, [(0, wood(.27, 126), .49), (0, horn(.38, 196), .49),
                              (.27, horn(.55, 293.66), .60)]), -12),
-    'victory': (composite(1.68, [(0, horn(.45, 293.66), .60), (.25, horn(.45, 392), .60),
-                                 (.53, horn(.45, 440), .60), (.79, horn(.86, 587.33), .63),
-                                 (.79, ring(.60, 587.33, 5), .24), (.79, wood(.23, 145), .35)]), -10),
+}
+# Preserve the random stream after retiring the original victory wood hit.
+RNG.normal(size=len(clock(.23)))
+core.update({
     'windwing': (whoosh(.22, 120, 1480, True), -14),
     'dive': (whoosh(.26, 320, 2320), -14),
     'pounce': (composite(.44, [(0, growl(.20, 190), .60), (.14, whoosh(.28), .5)]), -15),
@@ -138,7 +139,7 @@ core = {
                            [(n*.037, spark(.16, hz), .31-n*.022)
                             for n, hz in enumerate([1370, 1830, 1210, 2050, 1510])]), -9),
     'trill': (spring(.24, 386, 245), -23),
-}
+})
 
 for name, (clip, level) in core.items():
     export(name, clip, level)
@@ -169,6 +170,73 @@ for moment, hz in [(0.05,146.83),(2.48,146.83),(5.18,130.81),(7.7,146.83),(10.48
     lay(music, moment, horn(1.9, hz)*edge(clock(1.9), .24, .36), .16)
     lay(music, moment, wood(.24, 170), .15)
 export('lyre', music, -22)
+
+# Landmarks are seconds at Normal speed. Re-score Fast at the same pitches.
+def finale(hooligans, fast):
+    scale = .5 if fast else 1
+    track = bed(5.6 * scale)
+
+    def add(start, sample, level):
+        lay(track, start * scale, sample, level)
+
+    def drum(start, pitch, level):
+        t = clock(.36 * scale)
+        body = tone(t, pitch * (1 + .72*np.exp(-t*36))) * np.exp(-t*12)
+        add(start, edge(t, .003) * body, level)
+        add(start, wood(.15, 2*pitch), level*.54)
+
+    if hooligans:
+        # The high whistle floats above the game's opening mate cue.
+        t = clock(.83 * scale)
+        add(.48, edge(t, .09, .16)*tone(t, 410 + 360*(t/t[-1])**2), .23)
+        add(1.04, whoosh(.51*scale, 350, 1900), .49)
+        add(1.65, spring(.22, 820, 190), .68)
+        add(1.65, fire(.32*scale), .53)
+        for i, pitch in enumerate([740, 988, 1175, 880]):
+            add(1.82 + .14*i, ring(.26, pitch, 9), .35)
+        add(2.5, wood(.19, 260), .74)
+        add(2.5, ring(.61*scale, 370, 6, 'metal'), .76)
+        # Three open-mouthed 'ha' pulses with a falling pitch and airy onset.
+        for i, pitch in enumerate([181, 155, 147]):
+            t = clock(.19*scale)
+            hz = pitch * (1.15 - .39*t/t[-1])
+            voice = sum(tone(t, hz*k)*a for k,a in [(1,.5),(2,.4),(4,.38),(5,.28)])
+            add(2.86 + .19*i, edge(t, .022, .058)*(voice + .35*air(t, 620, 1330)), .38)
+        notes = [(3.45,.36,392), (3.78,.16,494), (3.96,.36,587.33),
+                 (4.32,.24,494), (4.57,.93,784)]
+        for i, pitch in enumerate([196, 293.66, 392]):
+            add(3.45 + i*.52, horn(.65*scale, pitch), .46)
+    else:
+        # Two knuckle knocks, answering boot and a rattling shield rim.
+        for start, pitch in [(.83, 182), (1.18, 231)]:
+            add(start, wood(.16, pitch), .86)
+            add(start, ring(.29, 392, 13, 'metal'), .34)
+        drum(1.77, 105, .94)
+        add(2.21, whoosh(.30*scale, 160, 850), .44)
+        drum(2.52, 146, .87)
+        add(2.52, ring(.41*scale, 293.66, 9, 'metal'), .71)
+        add(2.58, spring(.27, 192, 580), .48)
+        notes = [(3.45,.51,220), (3.98,.21,329.63), (4.21,.18,293.66),
+                 (4.41,.23,220), (4.68,.82,440)]
+        for start, pitch in [(3.45,146.83), (3.98,164.81), (4.68,293.66)]:
+            add(start, horn(.72*scale, pitch), .57)
+        for i in range(6):
+            drum(4.01+i*.109, 115+i*11, .29+i*.06)
+
+    # Doubled horns, low drums and brief falling sparks. Leave room for the hold.
+    for start, length, pitch in notes:
+        add(start, horn(length*scale, pitch), .72)
+        add(start+.018, horn(length*scale, pitch*.501), .56)
+    for start in [3.45, notes[-1][0]]:
+        drum(start, 110, .74)
+        for i in range(6):
+            add(start+.064*i, spark(.09, RNG.uniform(1100, 2400)), .30-i*.025)
+    add(notes[-1][0], ring(.87*scale, notes[-1][2]*1.5, 4), .34)
+    return track
+
+for side in ['w', 'b']:
+    for fast in [False, True]:
+        export('victory_' + side + ('_fast' if fast else ''), finale(side == 'w', fast), -9)
 
 (OUT/'SHA256SUMS').write_text(''.join(
     f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n'

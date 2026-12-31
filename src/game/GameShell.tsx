@@ -42,6 +42,7 @@ export const GameShell: React.FC = () => {
       ) : (
         <GameUI
           controller={controller}
+          settingsOpen={isSettingsOpen}
           onBackToMenu={handleBackToMenu}
           onOpenSettings={handleOpenSettings}
         />

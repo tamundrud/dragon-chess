@@ -10,6 +10,13 @@ const root = process.argv[2] ?? 'dist';
 const baseline = JSON.parse(readFileSync(new URL('../docs/reviews/phase-8d-o1/inventory.json', import.meta.url)));
 const gameplay = baseline.files.filter(f => /^\/(art|assets\/audio)\//.test(f.url));
 assert.equal(gameplay.length, 94);
+// R3 replaces the shared victory cue and adds two illustrated pose sheets.
+for (const side of ["w", "b"]) {
+  gameplay.push({ url: "/art/finale/" + side + ".webp" });
+  for (const suffix of ["", "_fast"]) {
+    gameplay.push({ url: "/assets/audio/victory_" + side + suffix + ".mp3" });
+  }
+}
 
 const expected = new Map([
   ['/index.html', 'shell'],
@@ -17,6 +24,7 @@ const expected = new Map([
   ...['192', '512', 'maskable', 'apple'].map(name => [`/icons/${name}.png`, 'icon']),
 ]);
 for (const { url } of gameplay) {
+  if (url === "/assets/audio/victory.mp3") continue;
   const group = url.split('/')[2];
   expected.set(url, ({ 'board-pieces': 'board', environment: 'environment', audio: 'audio' })[group] ?? 'battle');
 }
@@ -60,7 +68,7 @@ const worker = measure('/sw.js');
 assert.equal(worker.toString(), `const release = ${JSON.stringify(JSON.parse(inventory))};\nconst types = ${readFileSync('src/offline/media.json', 'utf8')};\n${readFileSync('scripts/package/worker.js', 'utf8')}`);
 const categories = Object.fromEntries(Object.entries(Object.groupBy(resources, file => file.category))
   .map(([name, files]) => [name, { count: files.length, bytes: files.reduce((sum, f) => sum + f.bytes, 0) }]));
-const changed = gameplay.filter(old => resources.find(file => file.url === old.url).sha256 !== old.sha256);
+const changed = gameplay.filter(old => resources.find(file => file.url === old.url)?.sha256 !== old.sha256);
 console.log(JSON.stringify({
   releaseId, resources: resources.length, totalBytes,
   inventoryBytes: inventory.length, workerBytes: worker.length, installationBytes: totalBytes + inventory.length + worker.length,

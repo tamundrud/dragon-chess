@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path';
 
 const paths = {
   shell: /^\/(?:index\.html|assets\/index-[\w-]+\.(?:css|js))$/,
-  battle: /^\/art\/(?:(?:fireworm|knights|bishops|batch[456])\/[\w-]+\.webp|fireworm\/rig\.png)$/,
+  battle: /^\/art\/(?:(?:fireworm|finale|knights|bishops|batch[456])\/[\w-]+\.webp|fireworm\/rig\.png)$/,
   environment: /^\/art\/environment\/[\w-]+\.webp$/,
   board: /^\/art\/board-pieces\/pieces\.(?:webp|json)$/,
   audio: /^\/assets\/audio\/[\w-]+\.mp3$/,

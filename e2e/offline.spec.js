@@ -54,6 +54,8 @@ async function rejectUpdate(page, site) {
 }
 
 test('prepare in this browser, then launch without rehashing game files', async ({ page, site }, info) => {
+  // Covers preparation, an offline reload, two captures and a full checkmate.
+  test.setTimeout(300_000);
   await page.addInitScript(() => {
     navigator.storage.persist = async () => false;
     const digest = crypto.subtle.digest.bind(crypto.subtle);
@@ -80,9 +82,13 @@ test('prepare in this browser, then launch without rehashing game files', async 
 
   // Exercise a cold optional defender request after a fully offline relaunch.
   if (info.project.name === 'chromium') {
+    const fanfare = page.waitForResponse('**/assets/audio/victory_b.mp3');
     await activate(button(page, 'New Game'));
     const ui = page.locator('#game-ui');
     await expect(ui).toHaveAttribute('data-game-ready', 'true', { timeout: 30000 });
+    const track = await fanfare;
+    expect(track.fromServiceWorker()).toBe(true);
+    expect(track.ok()).toBe(true);
     for (const move of ['e2e4','h7h6','d1h5','b7b6','h5h6','c7c6']) {
       await tapSquare(page, move.slice(0,2));
       await tapSquare(page, move.slice(2));
@@ -98,6 +104,23 @@ test('prepare in this browser, then launch without rehashing game files', async 
     await captureScreenshot(page, info, 'offline-garden');
     await expect(ui).toHaveAttribute('data-attack-state', 'idle', { timeout: 15000 });
     await expectTurn(page, 'black');
+
+    await activate(page.locator('#restart-btn'));
+    await expectTurn(page, 'white');
+    const sheet = page.waitForResponse('**/art/finale/b.webp');
+    for (const square of ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4']) {
+      await tapSquare(page, square);
+    }
+    const painting = await sheet;
+    expect(painting.fromServiceWorker()).toBe(true);
+    expect(painting.ok()).toBe(true);
+    const finale = page.getByRole('dialog');
+    await expect(finale).toHaveAttribute('data-ready', 'true');
+    await expect(finale.getByRole('status')).toHaveText('Meatheads win by checkmate');
+    await expect(finale.getByRole('button', { name: 'Play Again' })).toBeVisible({ timeout: 15000 });
+    await captureScreenshot(page, info, 'offline-victory');
+    await activate(button(page, 'Main Menu'));
+    await expect(ready(page)).toBeVisible();
   }
 });
 

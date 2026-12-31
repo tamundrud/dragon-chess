@@ -1,4 +1,4 @@
-import { activate, captureScreenshot, expect, expectTurn, openGame, tapSquare, test } from './helpers.js';
+import { activate, captureScreenshot, expect, expectTurn, openGame, tapCanvas, tapSquare, test } from './helpers.js';
 
 test.describe.configure({ timeout: 240_000 });
 
@@ -9,8 +9,8 @@ async function playSquares(page, squares) {
   }
 }
 
-async function observeAudio(page) {
-  await page.addInitScript(() => {
+async function observeAudio(page, holdUntilSkip = null) {
+  await page.addInitScript(heldCue => {
     const fileBytes = new WeakMap();
     const decoded = new WeakMap();
     const arrayBuffer = Response.prototype.arrayBuffer;
@@ -34,12 +34,15 @@ async function observeAudio(page) {
     for (const action of ['start', 'stop']) {
       const original = AudioBufferSourceNode.prototype[action];
       AudioBufferSourceNode.prototype[action] = function (...args) {
-        original.apply(this, args);
         const name = decoded.get(this.buffer);
+        // Playwright pauses Phaser but Web Audio runs in real time. Keep the
+        // cancellation fixture alive until the browser delivers the Skip key.
+        if (heldCue && name === heldCue && action === 'start') this.loop = true;
+        original.apply(this, args);
         if (name) window.audioEvents.push([action, name]);
       };
     }
-  });
+  }, holdUntilSkip);
 }
 
 function events(page, action, name) {
@@ -88,7 +91,7 @@ test('independent effects and music controls persist and keep optional media off
 });
 
 test('Skip stops Fireworm and commits once while ambience keeps playing', async ({ page }) => {
-  await observeAudio(page);
+  await observeAudio(page, 'flame');
   await page.addInitScript(() => localStorage.setItem('dragon_chess_settings_v1', JSON.stringify({ ambienceEnabled: true })));
   await openGame(page, { pausedClock: true });
   await expect.poll(() => events(page, 'start', 'hearth')).toBe(1);
@@ -113,23 +116,116 @@ test('Skip stops Fireworm and commits once while ambience keeps playing', async 
   await expectTurn(page, 'white');
 });
 
-test('checkmate supersedes check and Restart cancels the victory voice', async ({ page }, info) => {
+const foolsMate = ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4'];
+const finaleButton = (page, name) => page.getByRole('dialog').getByRole('button', { name });
+
+async function expectCelebration(page, side) {
+  const dialog = page.locator(`dialog.game-finale[data-side=${side}]:modal`);
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('data-ready', 'true');
+  await expect(dialog.getByRole('status')).toHaveText(
+    side === 'w' ? 'Hairy Hooligans win by checkmate' : 'Meatheads win by checkmate',
+  );
+  await expect(page.getByRole('status')).toHaveCount(1);
+  await expect(page.locator('#undo-btn')).toBeDisabled();
+  const skip = finaleButton(page, 'Skip');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  const box = await skip.boundingBox();
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+}
+
+async function expectPortrait(page, winner) {
+  await expect(finaleButton(page, 'Skip')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toContainText(winner + ' win!');
+  await expect(finaleButton(page, 'Play Again')).toBeFocused();
+  for (const name of ['Play Again', 'Main Menu']) {
+    await expect(finaleButton(page, name)).toBeInViewport({ ratio: 1 });
+  }
+}
+
+// Advance the same clock as the production timeline, including the board transition.
+async function watchFinale(page, info, winner) {
+  const poses = new Set();
+  for (const [beat, elapsed] of [
+    ['transition', 300], ['anticipation', 850], ['launch', 900],
+    ['surprise', 850], ['fireworks', 1150], ['settle', 1250],
+  ]) {
+    await page.clock.fastForward(elapsed - 20);
+    await page.clock.runFor(20);
+    await expect(finaleButton(page, 'Skip')).toBeVisible();
+    if (['anticipation', 'surprise', 'fireworks'].includes(beat)) {
+      poses.add(await page.locator('.victory-painting img').evaluate(img => getComputedStyle(img).transform));
+    }
+    await captureScreenshot(page, info, winner + '-' + beat);
+  }
+  expect(poses.size).toBe(3);
+  await page.clock.runFor(400);
+  await expectPortrait(page, winner);
+  await captureScreenshot(page, info, winner + '-portrait');
+  await page.clock.fastForward(15000);
+  await expectPortrait(page, winner);
+}
+
+test('checkmate supersedes check and holds the Meatheads victory until Play Again', async ({ page }, info) => {
   await observeAudio(page);
   await openGame(page, { pausedClock: true });
-  await expect.poll(() => events(page, 'decode', 'victory')).toBe(1);
-  await playSquares(page, ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4']);
-  await expect(page.getByRole('status')).toHaveText('Meatheads win by checkmate');
-  await expect(page.locator('.game-finale[data-side=b]')).toContainText('Meatheads win!');
-  await captureScreenshot(page, info, 'meatheads');
+  await expect.poll(() => events(page, 'decode', 'victory_b')).toBe(1);
+  await playSquares(page, foolsMate);
+  await expectCelebration(page, 'b');
+  await watchFinale(page, info, 'Meatheads');
   expect(await events(page, 'start', 'check')).toBe(0);
   expect(await events(page, 'start', 'mate')).toBe(1);
-  expect(await events(page, 'start', 'victory')).toBe(1);
-  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
-  await activate(page.getByRole('button', { name: 'Restart' }));
+  expect(await events(page, 'start', 'victory_b')).toBe(1);
+  expect(await events(page, 'start', 'victory_w')).toBe(0);
+  await activate(finaleButton(page, 'Play Again'));
   await expectTurn(page, 'white');
-  expect(await events(page, 'stop', 'victory')).toBe(1);
   await expect(page.locator('.game-finale')).toHaveCount(0);
+  await playSquares(page, ['e2', 'e4']);
+  await expectTurn(page, 'black');
 });
+
+test('fast victory survives rotation and reaches the portrait at 2.8 seconds', async ({ page }) => {
+  await observeAudio(page);
+  await page.addInitScript(() => localStorage.setItem('dragon_chess_settings_v1', JSON.stringify({ animationMode: 'fast' })));
+  await openGame(page, { pausedClock: true });
+  await expect.poll(() => events(page, 'decode', 'victory_b_fast')).toBe(1);
+  await playSquares(page, foolsMate);
+  await expectCelebration(page, 'b');
+  await page.clock.fastForward(1400);
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({ width: height, height: width });
+  await page.clock.fastForward(1250);
+  await expectCelebration(page, 'b');
+  await page.clock.runFor(200);
+  await expectPortrait(page, 'Meatheads');
+  expect(await events(page, 'start', 'victory_b_fast')).toBe(1);
+  expect(await events(page, 'start', 'victory_b')).toBe(0);
+});
+
+test('muted victory can be skipped by touch or click without replay', async ({ page }) => {
+  await observeAudio(page);
+  await page.addInitScript(() => localStorage.setItem('dragon_chess_settings_v1', JSON.stringify({ effectsMuted: true })));
+  await openGame(page, { pausedClock: true });
+  await playSquares(page, foolsMate);
+  await expectCelebration(page, 'b');
+  await activate(finaleButton(page, 'Skip'));
+  await expectPortrait(page, 'Meatheads');
+  await page.clock.fastForward(6000);
+  await expectPortrait(page, 'Meatheads');
+  expect(await events(page, 'start', 'victory_b')).toBe(0);
+});
+
+for (const settings of [{ reducedMotion: true }, { animationEnabled: false }, { animationMode: 'instant' }]) {
+  test(`checkmate shows a still immediately with ${JSON.stringify(settings)}`, async ({ page }) => {
+    await observeAudio(page);
+    await page.addInitScript(value => localStorage.setItem('dragon_chess_settings_v1', JSON.stringify(value)), settings);
+    await openGame(page, { pausedClock: true });
+    await playSquares(page, foolsMate);
+    await expectPortrait(page, 'Meatheads');
+    expect(await events(page, 'start', 'victory_b')).toBe(0);
+  });
+}
 
 test('a late move sample stays silent while the move commits', async ({ page }) => {
   await observeAudio(page);
@@ -186,17 +282,23 @@ for (const skip of [false, true]) {
   test(`capture mate celebrates once after ${skip ? 'Skip' : 'completion'}`, async ({ page }, info) => {
     await observeAudio(page);
     await openGame(page, { pausedClock: true });
-    await expect.poll(() => events(page, 'decode', 'victory')).toBe(1);
+    await expect.poll(() => events(page, 'decode', 'victory_w')).toBe(1);
     await playSquares(page, ['e2','e4','e7','e5','f1','c4','b8','c6','d1','h5','g8','f6','h5','f7']);
     const ui = page.locator('#game-ui');
     const finale = page.locator('.game-finale');
     await expect(ui).toHaveAttribute('data-attack-state', 'preparing');
     await expect(finale).toHaveCount(0);
-    expect(await events(page, 'start', 'victory')).toBe(0);
+    expect(await events(page, 'start', 'victory_w')).toBe(0);
     if (skip) {
-      await page.keyboard.press('Escape');
+      if (info.project.use.hasTouch) {
+        const box = await page.locator('#phaser-container canvas').boundingBox();
+        await tapCanvas(page, { x: box.width / 2, y: box.height * .9 });
+      } else {
+        await page.keyboard.press('Escape');
+      }
       await page.clock.runFor(32);
     } else {
+      await activate(page.locator('#game-settings-btn'));
       const phases = new Set();
       for (let i = 0; i < 60; i++) {
         await page.clock.runFor(100);
@@ -206,18 +308,27 @@ for (const skip of [false, true]) {
         await expect(finale).toHaveCount(0);
       }
       expect(phases.has('impact')).toBe(true);
+      await expect(ui).toHaveAttribute('data-attack-state', 'idle');
+      await expect(finale).toHaveCount(0);
+      await activate(page.locator('#close-settings-btn'));
     }
     await expect(ui).toHaveAttribute('data-attack-state', 'idle');
-    await expect(finale).toContainText('Hairy Hooligans win!');
-    await expect(page.getByRole('status')).toHaveText('Hairy Hooligans win by checkmate');
-    await finale.evaluate(el => el.getAnimations({ subtree: true }).forEach(a => {
-      a.pause();
-      a.currentTime = 1150;
-    }));
-    await captureScreenshot(page, info, 'hooligans');
-    await page.clock.fastForward(3700);
+    await expectCelebration(page, 'w');
+    if (skip) {
+      // A separate activation must be required to dismiss the celebration.
+      await page.keyboard.press('Escape');
+      await expectPortrait(page, 'Hairy Hooligans');
+      expect(await events(page, 'stop', 'victory_w')).toBe(1);
+      await page.keyboard.press('Escape');
+      await page.clock.fastForward(6000);
+      await expectPortrait(page, 'Hairy Hooligans');
+    } else {
+      await watchFinale(page, info, 'Hairy Hooligans');
+    }
+    await activate(finaleButton(page, 'Main Menu'));
+    await expect(page.getByRole('button', { name: 'New Game' })).toBeVisible();
     await expect(finale).toHaveCount(0);
-    expect(await events(page, 'start', 'victory')).toBe(1);
+    expect(await events(page, 'start', 'victory_w')).toBe(1);
     expect(await events(page, 'start', 'mate')).toBe(1);
   });
 }
