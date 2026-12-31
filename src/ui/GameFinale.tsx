@@ -99,7 +99,7 @@ function Victory({ winner, factionName, onReplay, onMenu, origin }: FinaleProps 
     <dialog ref={dialog} className="game-finale" data-side={winner} data-done={done} data-ready={ready}
       aria-labelledby="victory-announcement"
       onKeyDown={event => {
-        if (event.repeat && (event.key === 'Enter' || event.key === 'Escape')) event.preventDefault();
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape')) event.preventDefault();
       }}
       onCancel={event => { event.preventDefault(); if (!done) skip(); }}>
       <div id="victory-announcement" className="sr-only" role="status" aria-live="off">{name} win by checkmate</div>
