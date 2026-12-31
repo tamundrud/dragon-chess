@@ -1,6 +1,6 @@
 # R2 defender audit
 
-Base `d1be3a8` (PR #35). Owner visual acceptance pending. Release remains on hold.
+Base `d1be3a8` (PR #35). Owner accepted the defenders and Mogadon’s corrected charge in [PR #38](../r2-r3/README.md). Release remains on hold.
 ## Visual evidence
 
 [Defenders before and after](defenders.jpg) · [Mogadon before and after](mogadon.jpg)

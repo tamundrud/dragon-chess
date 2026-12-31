@@ -2,7 +2,9 @@
 
 This revision follows the approved storyboards on PR #38 at 224bc89. R2 is accepted. Its defender art, charge, slip and capture choreography stay unchanged.
 
-## Owner walkthrough
+The owner accepted both redesigned celebrations, including their artwork, choreography and original audio. [Device playback checks](../r2-r3/README.md#private-distribution-checkpoint) remain open.
+
+## Replay walkthrough
 
 1. Play e2–e4, e7–e5, f1–c4, b8–c6, d1–h5, g8–f6, h5×f7. Let the capture finish. Watch Fireworm sneeze the crown over Stoick’s eyes, then look for the peek, the cheer and the hug.
 2. Choose **Play Again**. Play f2–f3, e7–e5, g2–g4, d8–h4. Listen for two knocks, the answering boot and the tail hit. Check that Mogadon's crown lands on the helmet and the aurora portrait stays up until **Main Menu**.
