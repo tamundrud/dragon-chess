@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronsUp, Diamond, RotateCcw, Undo2 } from 'lucide-react';
 import { ChessGameController } from '../chess/ChessGameController';
 import { ChessMoveRequest, GameStatus, PieceColor } from '../chess/chessTypes';
+import { drawReason } from './drawReason';
+import { GameFinale } from './GameFinale';
 import { PhaserGameManager } from '../game/PhaserGameManager';
 import { AudioController } from '../game/audio/AudioController';
 import { AttackDirector } from '../game/animation/AttackDirector';
@@ -11,11 +13,12 @@ import { AttackLifecycleState } from '../game/animation/attackTypes';
 
 interface GameUIProps {
   controller: ChessGameController;
+  settingsOpen: boolean;
   onBackToMenu: () => void;
   onOpenSettings: React.MouseEventHandler<HTMLButtonElement>;
 }
 
-export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpenSettings }) => {
+export const GameUI: React.FC<GameUIProps> = ({ controller, settingsOpen, onBackToMenu, onOpenSettings }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const managerRef = useRef<PhaserGameManager | null>(null);
   const [status, setStatus] = useState<GameStatus>(controller.getStatus());
@@ -35,7 +38,7 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
     const unsubAttack = AttackDirector.getInstance().subscribe((state, context) => {
       setAttackState(state);
       setAttackLabel(context && state !== 'idle'
-        ? `${CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName ?? 'Attacker'} captures ${resolveFirewormDefender(context).label.toLowerCase()}` : '');
+        ? `${CharacterRegistry.getInstance().getById(context.attackerCharacterId)?.displayName ?? 'Attacker'} captures ${resolveFirewormDefender(context).label.split('\n')[0].toLowerCase()}` : '');
     });
 
     return () => {
@@ -89,11 +92,15 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
     audio.playSound('menu');
   };
 
+  const leaveGame = () => {
+    managerRef.current?.destroy();
+    onBackToMenu();
+  };
+  const showFinale = isGameReady && attackState === 'idle' && status.isGameOver && (!status.winner || !settingsOpen);
   const factionName = (color: PieceColor) => color === 'w' ? 'Hairy Hooligans' : 'Meatheads';
   const resultText = status.status === 'checkmate' && status.winner
     ? `${factionName(status.winner)} win by checkmate`
-    : status.status === 'stalemate' ? 'Stalemate'
-      : status.isGameOver ? 'Draw' : '';
+    : status.status === 'stalemate' ? 'Stalemate' : status.isGameOver ? 'Draw' : '';
   const turnLabel = status.turn === 'w' ? 'White' : 'Black';
   const turnText = status.inCheck ? `${turnLabel} in check` : `${turnLabel} to move`;
 
@@ -104,18 +111,17 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
       data-attack-state={attackState}
       className="chess-game"
     >
-      <div role="status" aria-live="polite" className="sr-only">
-        {attackLabel || resultText || `${turnText}. ${factionName(status.turn)}.`}
-      </div>
+      {!(status.winner && status.isGameOver) && (
+        <div role="status" aria-live="polite" className="sr-only">
+          {attackLabel || drawReason(status.status) || resultText || `${turnText}. ${factionName(status.turn)}.`}
+        </div>
+      )}
       <header className="chess-game-header">
         <button
           id="back-menu-btn"
           className="chess-control"
           aria-label="Back to menu"
-          onClick={() => {
-            managerRef.current?.destroy();
-            onBackToMenu();
-          }}
+          onClick={leaveGame}
         >
           <ArrowLeft size={14} aria-hidden="true" />
           Menu
@@ -129,6 +135,10 @@ export const GameUI: React.FC<GameUIProps> = ({ controller, onBackToMenu, onOpen
       <main className="chess-game-board">
         <div className="chess-game-stage">
           <div id="phaser-container" ref={containerRef} />
+          {showFinale && (
+            <GameFinale status={status} factionName={factionName} onReplay={handleRestart}
+              onMenu={leaveGame} origin={() => managerRef.current?.lastMoveCenter()} />
+          )}
           {!isGameReady && <div role="status" className="chess-game-loading">Getting the board ready…</div>}
         </div>
         {(['b', 'w'] as const).map(color => {

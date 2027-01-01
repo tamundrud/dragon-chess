@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
+import type { PieceColor } from '../../chess/chessTypes';
 import { SettingsStore } from '../../settings/SettingsStore';
-import { boardCues, loops } from './cues';
+import { boardCues, finaleCues, loops } from './cues';
 
 type Group = 'board' | 'capture' | 'result' | 'music' | 'ambience';
 
@@ -46,7 +47,7 @@ export class AudioController {
       this.settings = settings;
       this.applyMix();
       if (settings.effectsMuted || settings.effectsVolume === 0) this.stopEffects();
-      else this.preload(boardCues);
+      else this.preload(this.gameCues());
       this.syncLoops();
     });
     return () => this.destroy();
@@ -55,6 +56,7 @@ export class AudioController {
   public setScreen(screen: 'menu' | 'game'): void {
     if (this.screen === screen) return;
     this.screen = screen;
+    this.preload(this.gameCues());
     this.syncLoops();
   }
 
@@ -105,8 +107,16 @@ export class AudioController {
 
   private warmAudio(): void {
     if (document.hidden) return;
-    this.preload(boardCues);
+    this.preload(this.gameCues());
     this.syncLoops();
+  }
+
+  // Pin only the active speed so capture effects still fit alongside both loops.
+  private gameCues(): readonly string[] {
+    const { animationEnabled, animationMode, reducedMotion } = this.settings;
+    if (this.screen !== 'game' || !animationEnabled || reducedMotion || animationMode === 'instant'
+      || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return boardCues;
+    return [...boardCues, ...Object.values(finaleCues[animationMode])];
   }
 
   private handleVisibility = (): void => {
@@ -150,9 +160,10 @@ export class AudioController {
       if (this.context !== context) return undefined;
       const size = (audio: AudioBuffer) => audio.length * audio.numberOfChannels * 4;
       let bytes = [...this.buffers.values()].reduce((sum, audio) => sum + size(audio), size(buffer));
+      const pinned = this.gameCues();
       for (const [key, audio] of this.buffers) {
         if (bytes <= MAX_DECODED_BYTES) break;
-        if (this.voices.has(key) || boardCues.some(cue => cue === key)) continue;
+        if (this.voices.has(key) || pinned.includes(key)) continue;
         this.buffers.delete(key);
         bytes -= size(audio);
       }
@@ -191,7 +202,7 @@ export class AudioController {
       this.stopVoice(...expendable);
     }
     this.play(id, buffer, group, limit, delay);
-    if (id.endsWith('_hit') || group === 'result') this.duckMusic(delay);
+    if (id.endsWith('_hit') || group === 'result') this.duckMusic(delay, group === 'result' ? buffer.duration : .24);
   }
 
   public playBoardCue(id: 'select' | 'move'): void {
@@ -202,7 +213,15 @@ export class AudioController {
   public playResult(status: 'check' | 'mate'): void {
     this.stopGroup('result');
     this.playSound(status, 'result');
-    if (status === 'mate') this.playSound('victory', 'result', undefined, .84);
+  }
+
+  public playFinale(winner: PieceColor, fast: boolean): void {
+    this.playSound(finaleCues[fast ? 'fast' : 'normal'][winner], 'result');
+  }
+
+  public stopFinale(): void {
+    this.stopGroup('result');
+    this.restoreMusic();
   }
 
   public stopCapture(): void {
@@ -220,8 +239,7 @@ export class AudioController {
   public stopEffects(): void {
     this.stopGroup('board');
     this.stopGroup('capture');
-    this.stopGroup('result');
-    this.restoreMusic();
+    this.stopFinale();
   }
 
   private restoreMusic(): void {
@@ -231,12 +249,12 @@ export class AudioController {
     this.duck.gain.setTargetAtTime(1, now, .05);
   }
 
-  private duckMusic(delay: number): void {
+  private duckMusic(delay: number, duration: number): void {
     if (!this.context || !this.duck) return;
     const now = this.context.currentTime + delay;
     this.duck.gain.cancelScheduledValues(now);
     this.duck.gain.setTargetAtTime(.71, now, .02);
-    this.duck.gain.setTargetAtTime(1, now + .24, .13);
+    this.duck.gain.setTargetAtTime(1, now + duration, .13);
   }
 
   private play(id: string, buffer: AudioBuffer, group: Group, limit?: number, delay = 0): void {

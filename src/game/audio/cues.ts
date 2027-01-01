@@ -19,7 +19,7 @@ const battleCues: Record<string, BattleCues> = {
   flamehuffer: { launch: ['flame'], contact: ['soot_hit'] },
   common_or_garden: { launch: ['flame'], contact: ['soot_hit'] },
   stoick: { launch: ['shield'], release: ['short_air'], contact: ['light_hit'] },
-  mogadon: { launch: ['shield'], contact: ['shield_hit'] },
+  mogadon: { launch: ['shield'], release: ['short_air'], contact: ['shield_hit'] },
   valhallarama: { release: ['short_air'], contact: ['light_hit'] },
   hairy_scary_librarian: { release: ['short_air'], contact: ['shield_hit'] },
   hooligan_pawn: { launch: ['short_air'], contact: ['shield_hit'] },
@@ -31,11 +31,16 @@ export function captureCues(character: string): BattleCues {
   return battleCues[character] ?? generic;
 }
 
-export const boardCues = ['select', 'select_alt', 'move', 'move_alt', 'capture', 'menu', 'undo', 'check', 'mate', 'victory'] as const;
+export const boardCues = ['select', 'select_alt', 'move', 'move_alt', 'capture', 'menu', 'undo', 'check', 'mate'] as const;
+
+export const finaleCues = {
+  normal: { w: 'victory_w', b: 'victory_b' },
+  fast: { w: 'victory_w_fast', b: 'victory_b_fast' },
+} as const;
 
 export const loops = { menu: 'harbor', game: 'hearth', music: 'lyre' } as const;
 
 export function audioIds() {
   const beats = [generic, ...Object.values(battleCues)].flatMap(cues => Object.values(cues).flat());
-  return new Set([...boardCues, ...beats, ...Object.values(loops)]);
+  return new Set([...boardCues, ...Object.values(finaleCues.normal), ...Object.values(finaleCues.fast), ...beats, ...Object.values(loops)]);
 }

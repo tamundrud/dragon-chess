@@ -86,8 +86,11 @@ export class AttackScene extends Phaser.Scene implements AttackPresenter {
     this.input.keyboard?.on('keydown-SPACE', this.handleSkipKey, this);
   }
 
-  private handleSkipKey(): void {
-    if (this.stageContainer.visible) AttackDirector.getInstance().skip();
+  private handleSkipKey(event: KeyboardEvent): void {
+    if (!this.stageContainer.visible) return;
+    // Escape can otherwise cancel the victory dialog opened by this same move.
+    event.preventDefault();
+    AttackDirector.getInstance().skip();
   }
 
   private setupStageUI(): void {

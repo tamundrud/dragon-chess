@@ -46,6 +46,10 @@ export class BoardScene extends Phaser.Scene {
     }
   }
 
+  public lastMoveCenter() {
+    return this.lastMove && this.getSquareCenter(this.lastMove.to);
+  }
+
   public getSquareCenter(square: string): { x: number; y: number } {
     return {
       x: this.boardOffsetX + (square.charCodeAt(0) - 97 + 0.5) * this.squareSize,

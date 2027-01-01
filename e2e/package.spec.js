@@ -23,7 +23,7 @@ test('production serves standalone metadata and decodable icons without the proo
     };
   });
   expect(result).toEqual({
-    display: 'standalone', count: 102, theme: '#15303b',
+    display: 'standalone', count: 107, theme: '#15303b',
     sizes: [['any',192,192], ['any',512,512], ['maskable',512,512], ['apple',180,180]],
   });
 });
@@ -49,5 +49,5 @@ test('every production image and sound decodes', async ({ page }, info) => {
     }
     return { images, sounds };
   });
-  expect(counts).toEqual({ images: 61, sounds: 36 });
+  expect(counts).toEqual({ images: 63, sounds: 39 });
 });

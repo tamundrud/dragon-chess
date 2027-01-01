@@ -1,3 +1,4 @@
+import { finaleArt } from '../../src/ui/finaleArt';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolveCaptureAssets } from '../../src/game/animation/captureAssets';
@@ -50,7 +51,7 @@ export function battleUrls() {
       for (const key of assets.eager) assert(textures.has(sources.get(key) ?? key), key);
     }
   }
-  return [...textures.values()];
+  return [...textures.values(), ...Object.values(finaleArt)];
 }
 
 export function boardUrls() {

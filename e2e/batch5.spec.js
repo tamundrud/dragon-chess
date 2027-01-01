@@ -26,6 +26,7 @@ test('Valhallarama captures the illustrated Librarian', async ({page},info) => {
  for(const square of ['e2','e4','e7','e5','d1','h5','d8','h4','h5','h4']) { await tapSquare(page,square); await page.clock.runFor(32); }
  await expect.poll(()=>loaded.length,{timeout:30000}).toBe(1);
  await page.clock.runFor(700); await expect(page.locator('#game-ui')).toHaveAttribute('data-attack-state','preparing');
+ await expect(page.getByRole('status')).not.toContainText(/placeholder/i);
  await captureScreenshot(page,info,'valhallarama-librarian');
  if (info.project.name === 'chromium') {
    // WebGL may expose a cleared buffer between frames; capture immediately after
